@@ -68,7 +68,8 @@ NAME = "Skye"
 APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "skye_settings.json"
 DEFAULTS = {"chatter": True, "accent": "#76de4a", "night": False, "style": "aero", "passive_learning": True,
-            "screen_access": True, "mouse_access": True, "screen_comments": True, "screen_watch": True}
+            "screen_access": True, "mouse_access": True, "screen_comments": True, "screen_watch": True,
+            "screen_watch_vision": False}   # izlerken ekran görüntüsüne de baksın mı (ekran kartını her bakışta ~17 sn yorar)
 WATCH_EVERY = 120     # sn: aynı pencerede ekranı yeniden anlama aralığı (oyunda ekran kartını yormasın)
 WATCH_SETTLE = 15     # sn: yeni pencereye geçince bakmadan önce bekle (hızlı pencere değişimlerinde bakmasın)
 WATCH_QUIET = 90      # sn: son mesajdan sonra bakma. Bir bakış ekran kartını ~20 sn tutar, o arada
@@ -210,6 +211,8 @@ class Skye:
         self.activity_key = None      # hangi pencere için (hwnd, başlık)
         self.activity_at = 0.0
         self.watch_busy = False
+        self.full_since = None        # önde tam ekran bir uygulama ne zamandan beri var (model boşaltma için)
+        self.full_freed = False
         self.watch_key = None         # en son önde görülen pencere ve ne zamandan beri
         self.watch_since = 0.0
         self.watch_talked = time.time()
@@ -736,12 +739,54 @@ class Skye:
         img, _ = self._window_image(hwnd)
         return self._to_jpeg(img) if img else None
 
+    @staticmethod
+    def _is_fullscreen(hwnd):
+        """Pencere bütün ekranı kaplıyor ve başlık çubuğu yok mu (oyun, tam ekran video)? Uygulamaya özel değil."""
+        try:
+            u = _ct.windll.user32
+            if not hwnd or u.GetWindowLongW(hwnd, -16) & 0x00C00000 == 0x00C00000:   # WS_CAPTION var: normal pencere
+                return False
+            r = _wt.RECT()
+            if not u.GetWindowRect(hwnd, _ct.byref(r)):
+                return False
+
+            class _MI(_ct.Structure):
+                _fields_ = [("cbSize", _wt.DWORD), ("rcMonitor", _wt.RECT), ("rcWork", _wt.RECT), ("dwFlags", _wt.DWORD)]
+            mi = _MI()
+            mi.cbSize = _ct.sizeof(_MI)
+            if not u.GetMonitorInfoW(u.MonitorFromWindow(hwnd, 2), _ct.byref(mi)):
+                return False
+            m = mi.rcMonitor
+            return r.left <= m.left and r.top <= m.top and r.right >= m.right and r.bottom >= m.bottom
+        except Exception:
+            return False
+
+    def _free_gpu_if_fullscreen(self, hwnd):
+        """Önde 60 sn'den uzun tam ekran bir uygulama varsa dil modelini ekran kartından boşalt (VRAM ona kalsın).
+        Sonraki soruda model kendiliğinden yeniden yüklenir."""
+        fg = scr.user32.GetForegroundWindow()
+        if hwnd and fg == hwnd and self._is_fullscreen(hwnd):
+            now = time.time()
+            self.full_since = self.full_since or now
+            if not self.full_freed and now - self.full_since > 60 and not self.busy:
+                self.full_freed = True
+                threading.Thread(target=llm.bosalt, daemon=True).start()
+            return True
+        self.full_since, self.full_freed = None, False
+        return False
+
     def watch_screen(self):
-        """Önde olan pencereye arada bir bakıp ne yapıldığını anlar (yerel modelle, ekran hiçbir yere gitmez)."""
-        if (not llm or self.watch_busy or not self.config.get("screen_access", True)
-                or not self.config.get("screen_watch", True)):
+        """Önde olan pencereye arada bir bakıp ne yapıldığını anlar (yerel modelle, ekran hiçbir yere gitmez).
+        Varsayılan: pencere başlığından anlar (görüntü modeli çalışmaz). Ayarlarda "screen_watch_vision" açıksa
+        ekran görüntüsüne bakar; bu RX 580'de her bakışta ~17 sn ekran kartını tam yükte tutar."""
+        if not llm:
             return
         hwnd, (title, exe) = self.last_fg_hwnd, self.last_fg
+        if self._free_gpu_if_fullscreen(hwnd):
+            return                          # oyun/tam ekran video: ekrana bakıp ekran kartını yorma
+        if (self.watch_busy or not self.config.get("screen_access", True)
+                or not self.config.get("screen_watch", True)):
+            return
         if not hwnd or self._fg_is_me():
             return
         now = time.time()
@@ -757,12 +802,17 @@ class Skye:
             return
         self.watch_busy = True
 
+        vision = bool(self.config.get("screen_watch_vision", False))
+
         def work():
             text = None
             try:
-                jpeg = self._window_jpeg(hwnd)
-                if jpeg:
-                    text = llm.ekrani_anla(jpeg, title, exe)
+                if vision:
+                    jpeg = self._window_jpeg(hwnd)
+                    if jpeg:
+                        text = llm.ekrani_anla(jpeg, title, exe)
+                else:
+                    text = llm.ekrani_anla_hafif(title, exe)
             except Exception:
                 text = None
             self.later(lambda: self._watch_done(key, text))

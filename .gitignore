@@ -8,6 +8,8 @@ skye_rules.json
 chats/
 skye_chat_memory.json
 skye_knowledge.json
+skye_memory.json
+skye_memory.json.tmp
 skye_howto.json
 skye_ui_words.json
 skye_recent_tasks.json

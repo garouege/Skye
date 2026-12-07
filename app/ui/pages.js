@@ -70,6 +70,7 @@
       card("Ekran ve fare",
         sw("screen_access", "Ekranıma bakabilsin", s.toggles.screen_access) +
         sw("screen_watch", "Ekranımı sürekli izlesin, ne yaptığımı anlasın", s.toggles.screen_watch) +
+        sw("screen_watch_vision", "İzlerken ekran görüntüsüne de baksın (daha ayrıntılı, ekran kartını yorar)", s.toggles.screen_watch_vision) +
         sw("mouse_access", "Faremi ve klavyemi kullanabilsin (tıklama, yazma, kısayollar)", s.toggles.mouse_access) +
         sw("screen_comments", "Hangi uygulamada olduğuma göre yorum yapsın", s.toggles.screen_comments),
         "Söyleyebileceklerin: 'ekranıma bak', 'ekranda Gönder var mı', 'Kaydet'e tıkla', 'aşağı kaydır', 'ekran görüntüsü al'. " +

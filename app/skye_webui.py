@@ -172,8 +172,8 @@ class Bridge:
         return bool(app.busy or getattr(app, "state", "") == "think")
 
     # ------------------------------------------------- ayarlar ve öğrendikleri ---
-    TOGGLES = ("chatter", "passive_learning", "screen_access", "screen_watch", "mouse_access",
-               "screen_comments")
+    TOGGLES = ("chatter", "passive_learning", "screen_access", "screen_watch", "screen_watch_vision",
+               "mouse_access", "screen_comments")
 
     def run_main(self, fn, timeout=20):
         """fn'i Skye'ın ana iş parçacığında çalıştır ve sonucunu bekle (Tk ile çakışmasın)."""

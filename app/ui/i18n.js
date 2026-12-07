@@ -59,6 +59,7 @@
     "Kısayol tuşları başka uygulamalar tarafından kullanılıyor.": "The shortcut keys are used by other apps.",
     "Ekran ve fare": "Screen and mouse", "Ekranıma bakabilsin": "Can look at my screen",
     "Ekranımı sürekli izlesin, ne yaptığımı anlasın": "Keep watching my screen to understand what I'm doing",
+    "İzlerken ekran görüntüsüne de baksın (daha ayrıntılı, ekran kartını yorar)": "Look at screenshots while watching (more detail, heavier on the GPU)",
     "Faremi ve klavyemi kullanabilsin (tıklama, yazma, kısayollar)": "Can use my mouse and keyboard (clicks, typing, shortcuts)",
     "Hangi uygulamada olduğuma göre yorum yapsın": "Comment on the app I'm using",
     "Söyleyebileceklerin: 'ekranıma bak', 'ekranda Gönder var mı', 'Kaydet'e tıkla', 'aşağı kaydır', 'ekran görüntüsü al'. Skye fareyi götürürken fareni oynatırsan hemen durur. Ekran görüntüleri sadece bellekte, yerel modelle anlaşılır; hiçbir yere gönderilmez.":

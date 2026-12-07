@@ -18,6 +18,10 @@ try:
     import skye_web as web
 except Exception:      # internet modülü olmadan da çalışır
     web = None
+try:
+    import skye_memory as hafiza      # uzun süreli hafıza: tercihler, eski konuşmaların özeti, ilgili eski konuşma
+except Exception:
+    hafiza = None
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 # Sırayla denenir; ilk kurulu olan kullanılır.
@@ -30,7 +34,9 @@ TAKMA_AD_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sky
 GECMIS_UZUNLUGU = 30  # hatırlanan son mesaj sayısı (15 soru-cevap)
 GECMIS_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skye_chat_memory.json")
 # Bütün çağrılar aynı ayarla: bağlam boyu değişirse Ollama modeli baştan yükler (~10 sn bekleme)
-TUT = "2h"
+# Son kullanımdan bu kadar sonra model ekran kartından boşalır (eskiden 2 saatti: ~5,5 GB VRAM boşta dolu kalıyordu).
+# Tam ekran bir uygulama (oyun) öndeyken Skye modeli ayrıca hemen boşaltır (bosalt).
+TUT = "30m"
 AYAR = {"num_ctx": 8192}
 # Model ekran kartının belleğine sığmazsa bir kısmı işlemcide çalışır ve her cevap ~%40 yavaşlar.
 # Böyle olursa bağlam bu boya indirilir (model + bağlam karta tam sığar); karar model başına saklanır.
@@ -197,9 +203,31 @@ def kaydet(kullanici, cevap):
     with _kilit:
         _gecmis.append({"role": "user", "content": kullanici})
         _gecmis.append({"role": "assistant", "content": cevap})
+        dusen = _gecmis[:-GECMIS_UZUNLUGU]
         del _gecmis[:-GECMIS_UZUNLUGU]
         kopya = list(_gecmis)
     _yaz(kopya)
+    if dusen and hafiza:                 # eski mesajlar silinip gitmesin: özetlenmek üzere sıraya girer
+        try:
+            hafiza.bekleyen_ekle(dusen)
+            _ozet_tetikle()
+        except Exception:
+            pass
+
+_ozet_kilidi = threading.Lock()
+
+def _ozet_tetikle():
+    """Biriken eski mesajları arka planda özetle; model meşgulse sonra yine denenir (sohbeti bekletmez)."""
+    if hafiza is None or _ozet_kilidi.locked():
+        return
+    def is_():
+        with _ozet_kilidi:
+            time.sleep(20)               # kullanıcı yazmaya devam ediyorsa model önce ona baksın
+            try:
+                hafiza.ozetle(lambda istem: _cagir(istem, sicaklik=0.2, uzunluk=260, bekle=0))
+            except Exception:
+                pass
+    threading.Thread(target=is_, daemon=True).start()
 
 # Skye her sohbetin hafızasını ayrı saklar: hafıza değişince bu çağrılır (iş parçacığından olabilir)
 degisince = None
@@ -475,7 +503,31 @@ def _sistem():
     """Sohbetin sistem talimatı (kullanıcı hakkındaki bilgilerle)."""
     bilgi = _kullanici_bilgisi()
     return SISTEM + (("\nArka plan bilgisi (sadece gerektiğinde kullan, kendiliğinden söyleme): " + bilgi)
-                     if bilgi else "") + _dil_notu()
+                     if bilgi else "") + _hafiza_eki() + _dil_notu()
+
+def _hafiza_eki():
+    try:
+        return hafiza.talimat_eki() if hafiza else ""
+    except Exception:
+        return ""
+
+def _soru_notu(metin):
+    """Kullanıcının mesajının önüne eklenen, soruya göre değişen not (saat, ilgili eski konuşma).
+    Sistem talimatına konmaz: talimat sabit kalınca Ollama onu ve geçmişi önbellekten okur, her soruda baştan işlemez."""
+    notlar = [f"şu an saat {time.strftime('%H:%M')}"]
+    if ekran_durumu and time.time() - ekran_zamani < EKRAN_GECERLILIK:
+        notlar.append("biraz önce ekranına baktın, o an yaptığı: " + ekran_durumu +
+                      " (sadece soru bununla ilgiliyse kullan)")
+    if hafiza:
+        try:
+            with _kilit:
+                haric = [m.get("content") for m in _gecmis if m.get("role") == "user"]
+            ilgili = hafiza.ilgili(metin, haric)
+            if ilgili:
+                notlar.append("ilgili olabilecek eski bir konuşma, sadece gerçekten ilgiliyse kullan:\n" + ilgili)
+        except Exception:
+            pass
+    return "[Skye notu: " + "; ".join(notlar) + "]\n"
 
 def _dil_notu():
     """Arayüz İngilizceyse model her zaman İngilizce cevap versin (komut işaretleri aynı kalır)."""
@@ -662,6 +714,56 @@ def ekrani_anla(jpeg, baslik, exe, bekle=False):
         ekran_durumu, ekran_zamani = yanit, time.time()
     return yanit or None
 
+EKRAN_HAFIF_ISTEMI = (
+    "Kullanıcının bilgisayarında şu an önde olan pencerenin başlığı: \"{baslik}\", program: {exe}.\n"
+    "Yalnızca bu başlığa ve program adına bakarak kullanıcının ne yaptığını TEK kısa Türkçe cümleyle söyle, "
+    "'sen' diye hitap et. Başlıkta olmayan ayrıntıyı uydurma; emin değilsen genel söyle "
+    "(ör. 'Chrome'da bir sayfaya bakıyorsun').")
+
+def ekrani_anla_hafif(baslik, exe):
+    """Ekran görüntüsü OLMADAN, pencere başlığından tek cümlelik özet (arka plan izleyici için).
+    Bir ekran görüntüsünü anlamak RX 580'de ~17 sn ekran kartını tam yükte tutuyor; başlıktan anlamak ~1 sn."""
+    global ekran_durumu, ekran_zamani
+    if not (baslik or "").strip():
+        return None
+    yanit = _cagir(EKRAN_HAFIF_ISTEMI.format(baslik=baslik, exe=exe or "?"), None, 0.2, 50, bekle=0)
+    yanit = _tek_cumle(yanit) if yanit else ""
+    if yanit:
+        ekran_durumu, ekran_zamani = yanit, time.time()
+    return yanit or None
+
+def _post_ham(yol, veri, zaman_asimi=30):
+    """Ortak ayarlar (_hazirla) eklenmeden istek: keep_alive'ı kendimiz vermek için."""
+    req = urllib.request.Request(OLLAMA_URL + yol, data=json.dumps(veri).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=zaman_asimi) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def yuklu_modeller():
+    """Skye'ın kullandığı modellerden şu an belleğe yüklü olanlar."""
+    try:
+        bizim = set(MODELLER) | set(KONUM_MODELLERI)
+        return [m.get("name") for m in _istek("/api/ps", zaman_asimi=3).get("models", [])
+                if m.get("name") in bizim or (m.get("name") or "").removesuffix(":latest") in bizim]
+    except Exception:
+        return []
+
+def bosalt():
+    """Skye'ın modellerini ekran kartından hemen boşalt (ör. tam ekran oyun açıkken VRAM oyuna kalsın).
+    Model o an çalışıyorsa dokunmaz. Sonraki soru modeli yeniden yükler (~20 sn). -> boşaltıldı mı"""
+    if not _model_kilit.acquire(blocking=False):
+        return False
+    try:
+        adlar = yuklu_modeller()
+        for ad in adlar:
+            try:
+                _post_ham("/api/generate", {"model": ad, "keep_alive": 0})
+            except Exception:
+                pass
+        return bool(adlar)
+    finally:
+        _model_kilit.release()
+
 EKRAN_SORU_ISTEMI = (
     "Görüntü, kullanıcının ekranında şu an önde olan pencere. Pencere başlığı: \"{baslik}\", program: {exe}.\n"
     "{ocr}"
@@ -747,7 +849,10 @@ AJAN_ISTEMI = (
     "kanala gitmek: TUS ctrl+k, adını YAZ, TUS enter; tarayıcıda siteye gitmek: TUS ctrl+l, adresi YAZ, TUS enter). "
     "Öğenin adı tam görevdeki gibi olmayabilir, en yakınını seç. Aynı adımı tekrar etme. Görevin TÜM parçaları "
     "yapıldıysa BITTI yaz; yapılmadan BITTI deme. Kullanıcının istemediği hiçbir şeye tıklama, satın alma yapma. "
-    "Görevin cümlesini olduğu gibi bir yere YAZMA; sadece gereken kısa metni yaz.\n"
+    "Görevin cümlesini olduğu gibi bir yere YAZMA; sadece gereken kısa metni yaz. Gönderilecek mesajı ya da "
+    "aranacak metni görevde nasıl geçiyorsa AYNEN yaz: değiştirme, uzatma, selamlama ya da isim ekleme "
+    "(görev 'ali'ye selam yaz' ise metin sadece 'selam'). YAZ yalnızca yazı/arama kutusuna yapılır; bağlantıya "
+    "ya da düğmeye yazılmaz: önce kişiye/sohbete TIKLA, sonra mesaj kutusuna YAZ.\n"
     "ÖRNEKLER (her satır ayrı bir adımdır, sen her seferinde sadece sıradakini yazarsın):\n"
     "- Görev 'hesap makinesinde 3 artı 4 yap', öğelerde '7. düğme: Üç', '15. düğme: Artı', '9. düğme: Dört', "
     "'20. düğme: Eşittir' var: TIKLA 7 / TIKLA 15 / TIKLA 9 / TIKLA 20 / BITTI 3+4 hesaplandı\n"
@@ -1036,19 +1141,29 @@ ARACLAR = [
           adres="Sayfanın tam adresi (https://...)"),
     _arac("guncel_bilgi", "Hava durumu, döviz/altın kuru ya da son haberler için güncel bilgiyi getirir.",
           soru="Kullanıcının sorusu, ör. 'yarın İstanbul'da hava nasıl', 'dolar kaç'"),
-    _arac("uygulama_ac", "Bilgisayarda bir uygulamayı, oyunu ya da web sitesini açar.",
+    _arac("uygulama_ac", "Bilgisayarda bir uygulamayı, oyunu ya da web sitesini SADECE açar. İstekte açtıktan sonra "
+          "içinde yapılacak bir şey varsa (video/şarkı açmak, mesaj yazmak, arama yapmak, bir şey yazmak) bunu değil "
+          "uygulamada_yap aracını kullan.",
           ad="Uygulama, oyun ya da site adı, ör. 'discord', 'counter-strike 2', 'youtube'"),
     _arac("kapat", "Açık bir uygulamayı ya da tarayıcı sekmesini kapatır.", ad="Kapatılacak uygulama ya da site adı"),
     _arac("uygulamada_yap",
           "Bir uygulamanın ya da sitenin İÇİNDE tıklayıp yazarak iş yapar (gerekirse uygulamayı kendisi açar): "
-          "mesaj göndermek, bir bölüme gitmek, arama yapmak, video açmak...",
+          "mesaj göndermek, bir bölüme gitmek, arama yapmak, video ya da şarkı açmak, bir yere yazı yazmak. "
+          "Ör. 'youtube'da lofi aç', 'not defterini aç ve merhaba yaz', 'discordda ali'ye selam yaz'.",
           gorev="Yapılacak işin tam Türkçe tarifi, uygulama adıyla, ör. 'Discord'da Ahmet'e selam yaz'"),
     _arac("dosya_olustur", "Masaüstünde bir yazı dosyası oluşturur.",
           ad="Dosya adı, ör. 'liste.txt'", icerik="Dosyanın içine yazılacak metin (boş olabilir)"),
     _arac("klasor_olustur", "Masaüstünde bir klasör oluşturur.", ad="Klasör adı"),
-    _arac("dosya_ac", "Masaüstündeki bir dosyayı ya da klasörü açar.", ad="Dosya ya da klasör adı"),
+    _arac("dosya_ac", "Masaüstündeki bir dosyayı ya da klasörü açar. Dosyanın var olup olmadığını sen bilemezsin; "
+          "kullanıcı açmanı istediyse çağır, Skye arar ve bulamazsa kendisi söyler.",
+          ad="Dosya ya da klasör adı, ör. 'rapor.txt'"),
     _arac("google_da_goster", "Kullanıcı aramayı tarayıcıda görmek isterse Google'da arar ve sayfayı açar.",
           sorgu="Aranacak metin"),
+    _arac("hafizaya_kaydet",
+          "Kullanıcı kalıcı bir tercihini ya da kendisi hakkında sonradan işe yarayacak bir bilgiyi söylediğinde "
+          "('bana hep kısa cevap ver', 'kahveyi sütsüz içerim', 'kardeşimin adı Ali', 'bunu unutma') kaydeder; "
+          "sonraki konuşmalarda hatırlarsın. Tek seferlik istekleri ve sıradan sohbeti kaydetme.",
+          bilgi="Hatırlanacak bilgi, kısa ve kendi başına anlaşılır, ör. 'Kullanıcı kısa cevap istiyor'"),
 ]
 # iş araçları -> Skye'ın [[KOMUT]] karşılığı
 _IS_ARACLARI = {
@@ -1100,13 +1215,12 @@ SISTEM_ARACLI = (
 
 def _sistem_aracli():
     bilgi = _kullanici_bilgisi()
-    s = SISTEM_ARACLI + f"\nBugünün tarihi: {time.strftime('%d.%m.%Y')}, saat {time.strftime('%H:%M')}."
+    s = SISTEM_ARACLI + f"\nBugünün tarihi: {time.strftime('%d.%m.%Y')} (saat, mesajın başındaki Skye notunda)."
     if bilgi:
         s += "\nArka plan bilgisi (sadece gerektiğinde kullan, kendiliğinden söyleme): " + bilgi
-    if ekran_durumu and time.time() - ekran_zamani < EKRAN_GECERLILIK:
-        s += ("\nBiraz önce ekranına baktın; o an yaptığı: " + ekran_durumu +
-              " (Sadece soru bununla ilgiliyse kullan.)")
-    return s + _dil_notu()
+    # Ekran durumu ve saat burada DEĞİL, mesajın başındaki notta (_soru_notu): talimat değişirse Ollama talimatı,
+    # araçları ve bütün geçmişi baştan işliyor (RX 580'de ~175 parça/sn: 3-4 bin parça için ~20 sn bekleme).
+    return s + _hafiza_eki() + _dil_notu()
 
 def internette_ara(sorgu, sayfa=2):
     """Arama sonuçları + ilk sayfaların yazısı (modelin okuyacağı kısa derleme) -> metin."""
@@ -1156,6 +1270,10 @@ def _bilgi_araci(ad, a):
                 return "İnternet kullanımı kapalı."
             bulunan, kaynak = web.bilgi_topla(soru, web.ihtiyac(soru) or "guncel", _memleket())
             return f"(kaynak: {kaynak})\n{bulunan[:3000]}" if bulunan else "Güncel bilgi bulunamadı."
+        if ad == "hafizaya_kaydet":
+            if hafiza is None:
+                return "Hafıza kullanılamıyor."
+            return hafiza.tercih_ekle(a.get("bilgi", "")) + " Kullanıcıya kısaca hatırlayacağını söyle."
     except Exception as e:
         return f"Araç çalışmadı: {e}"
     return "Bilinmeyen araç."
@@ -1191,7 +1309,12 @@ def _akis_aracli(istek, parca, bas):
 
 # araç kullanırken kullanıcıya gösterilen kısa durum satırı
 _DURUM = {"internette_ara": "İnternette araştırıyorum: {sorgu}", "sayfayi_oku": "Sayfayı okuyorum: {adres}",
-          "guncel_bilgi": "Güncel bilgiye bakıyorum"}
+          "guncel_bilgi": "Güncel bilgiye bakıyorum", "hafizaya_kaydet": "Hafızama yazıyorum: {bilgi}"}
+# Kullanıcının kalıcı bir istek/tercih bildirdiği cümleler (model aracı çağırmazsa yine de hafızaya yazılır)
+_KALICI_ISTEK = re.compile(r"\b(bundan (sonra|böyle)|artık hep|her zaman bana|hep bana|benimle hep|unutma|"
+                           r"aklında tut|şunu bil|hatırla ki|bunu hatırla)\b", re.IGNORECASE)
+# "aç ve yaz", "sonra", "bir de" gibi birden çok iş içerebilen istekler
+_COK_PARCALI = re.compile(r"(\s(ve|sonra|ardından|ayrıca|bir de)\s|,)", re.IGNORECASE)
 
 def sor_aracli(metin, parca=None, resim=None, durum=None):
     """Araçlı soru: model gerekirse internette arar, gerekirse iş araçlarını çağırır.
@@ -1207,16 +1330,17 @@ def sor_aracli(metin, parca=None, resim=None, durum=None):
         return sor(metin, parca, resim)          # araç bilmeyen model: eski yol
     with _kilit:
         mesajlar = [{"role": "system", "content": _sistem_aracli()}] + _gecmis[-GECMIS_UZUNLUGU:]
-    kullanici = {"role": "user", "content": metin}
+    kullanici = {"role": "user", "content": _soru_notu(metin) + metin}
     if resim is not None:
         resimler = list(resim) if isinstance(resim, (list, tuple)) else [resim]
         kullanici["content"] = ("(Kullanıcı fotoğraf ekledi; açıkça görünene göre cevap ver, görünmeyeni uydurma.)\n"
-                                + metin)
+                                + kullanici["content"])
         kullanici["images"] = [base64.b64encode(r).decode() for r in resimler]
     mesajlar.append(kullanici)
     uzun = bool(KOD_ISTEGI.search(metin))
     secenek = {"temperature": 0.35 if uzun else 0.6, "num_predict": 1400 if uzun else 600}
     eylemler, aranan, yanit = [], set(), ""
+    cok_parcali, devam_soruldu = bool(_COK_PARCALI.search(metin)), False
     try:
         for tur in range(5):                      # en çok 4 araç turu + son cevap
             araclar = ARACLAR if tur < 4 else None
@@ -1244,6 +1368,9 @@ def sor_aracli(metin, parca=None, resim=None, durum=None):
                     if v.strip(" |") and (k, v) not in eylemler:
                         eylemler.append((k, v))
                     sonuc = "Skye bu işi şimdi yapıyor; sonucu kendisi bildirecek. 'Yaptım' deme."
+                    if cok_parcali and not devam_soruldu:
+                        sonuc += (" İstekte bundan başka yapılacak bir iş daha varsa onun aracını da şimdi çağır; "
+                                  "kalmadıysa araç çağırmadan tek kısa cümle yaz.")
                 else:
                     anahtar = (ad, json.dumps(arg, sort_keys=True, ensure_ascii=False))
                     if anahtar in aranan:
@@ -1259,12 +1386,21 @@ def sor_aracli(metin, parca=None, resim=None, durum=None):
                         bilgi_var = True
                 mesajlar.append({"role": "tool", "content": sonuc, "tool_name": ad})
             if eylemler and not bilgi_var:
+                if cok_parcali and not devam_soruldu:
+                    devam_soruldu = True          # "aç ve yaz" gibi isteklerde kalan işi de çağırsın
+                    continue
                 break                             # sadece iş istendi: ayrıca cevap beklemeye gerek yok
     except Exception:
         return None
     yanit = _selamlamayi_sil(eylemleri_ayir(yanit)[0]) if yanit else ""
     if not yanit and not eylemler:
         return None
+    # Model hafizaya_kaydet'i çağırmadıysa da açık bir kalıcı istek ("bundan sonra...", "unutma...") kaydedilsin
+    if hafiza and _KALICI_ISTEK.search(metin) and ("hafizaya_kaydet", ) not in {(a[0],) for a in aranan}:
+        try:
+            hafiza.tercih_ekle("Kullanıcının isteği: " + metin.strip()[:180])
+        except Exception:
+            pass
     if eylemler and (not yanit or _KESIN_YAPTIM.search(yanit)):
         yanit = "Tamam, hallediyorum."
     elif not eylemler and _KESIN_YAPTIM.search(yanit) and _ISTEK.search(metin) and "```" not in yanit \

@@ -27,6 +27,13 @@ act = scr = uia = pc       # uygulama/fare-klavye, ekran ve pencere içi okuma: 
 
 MAX_STEPS = 14
 
+# Kullanıcı açıkça istemedikçe tıklanmayacak riskli öğeler: silme, satın alma/ödeme, hesap ve güvenlik, sistem ayarı
+# sıfırlama. Görevde bu iş geçiyorsa (kullanıcının kendi isteği = onayı) engellenmez.
+RISKY = re.compile(r"\b(sil|silin|kalıcı olarak|delete|remove|kaldır|uninstall|satın al|buy|purchase|öde|ödeme|pay|"
+                   r"checkout|sipariş|order|abone ol|subscribe|çıkış yap|oturumu kapat|sign out|log ?out|hesabı|"
+                   r"account|şifre|parola|password|sıfırla|reset|format|biçimlendir|engelle|block|rapor et|report)\b",
+                   re.IGNORECASE)
+
 
 # ---------------------------------------------------------------- işlemler ---
 # Uygulamaya doğrudan yazılan "12+7", "3 x 4", "10 ÷ 2" gibi bir işlem: yazıp bırakmak yerine hesaplatılır.
@@ -835,8 +842,18 @@ class Agent:
             scr.settle(hwnd, 1.5)
         return False, "Adım sınırına geldim."
 
-    def _check(self, kind, arg, last):
-        """Modelin saçma adımlarını yapmadan önce yakala (görevi kopyalayıp yazmak gibi)."""
+    def _check(self, kind, arg, last, ui=None):
+        """Modelin saçma ya da riskli adımlarını yapmadan önce yakala (görevi kopyalayıp yazmak, istenmeden
+        'Sil'/'Satın al' gibi bir düğmeye basmak)."""
+        if kind == "TIKLA" and ui is not None:
+            m = re.match(r"\s*(\d+)", arg)
+            items = getattr(ui, "items", None) or []
+            if m and 0 < int(m.group(1)) <= len(items):
+                name = str(items[int(m.group(1)) - 1].get("name") or "")
+                hit = RISKY.search(name)
+                if hit and not RISKY.search(self.goal or "") and not RISKY.search(self.note or ""):
+                    return (f"'{name}' riskli bir işlem ({hit.group(0)}); kullanıcı bunu istemedi. Ona tıklama: "
+                            "başka yol dene ya da YAPAMAM yazıp kullanıcıya sor")
         if kind == "YAZ":
             m = re.match(r"\s*(\d+)?\s*\|?\s*(.*)$", arg, re.DOTALL)
             text = (m.group(2) if m else arg).strip().strip("\"'")
@@ -1303,7 +1320,7 @@ class Agent:
                 return True, arg
             if kind == "YAPAMAM":
                 return False, arg or "Bunu yapamadım."
-            problem = self._check(kind, arg, last)
+            problem = self._check(kind, arg, last, ui)
             if problem:
                 history.append(f"{kind} {arg} -> YAPILMADI: {problem}")
                 repeats += 1
