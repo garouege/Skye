@@ -1,2 +1,2 @@
 @echo off
-start "" pythonw "%~dp0skye.py"
+start "" pythonw "%~dp0app\skye.py"

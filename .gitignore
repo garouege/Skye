@@ -21,8 +21,8 @@ gelen_dosyalar/
 # --- Bu bilgisayara özel / çalışırken oluşanlar ---
 skye_webui.json
 skye_gpu.json
-ui/.webview/
-textures/_cache/
+app/ui/.webview/
+app/textures/_cache/
 __pycache__/
 *.pyc
 *.tmp

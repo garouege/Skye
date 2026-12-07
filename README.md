@@ -21,6 +21,10 @@ Dil modeli bilgisayarın kendisinde çalışır (Ollama), sohbetler ve ekran gö
 2. `Install Skye AI.bat` dosyasını çalıştır: Ollama'yı ve yerel dil modelini (qwen3-vl:8b-instruct, ~6 GB) kurar.
 3. `Start Skye.bat` ile başlat.
 
+## Klasörler
+
+Skye'ın bütün kodu ve dosyaları `app` klasöründe. Kökte sadece kurulum (`Install Skye AI.bat`) ve başlatma (`Start Skye.bat`) dosyaları var.
+
 ## Gizlilik
 
 Ayarlar, hesaplar, sohbet geçmişi, öğrendikleri ve kişisel bilgiler yalnızca bu bilgisayarda tutulur ve
@@ -28,5 +32,5 @@ Ayarlar, hesaplar, sohbet geçmişi, öğrendikleri ve kişisel bilgiler yalnız
 
 ## Arka plan resimleri
 
-`textures` klasöründeki bazı resimler başkalarına aittir ve yalnızca kişisel kullanım içindir
-(ayrıntı: `textures/SOURCE.txt`). Aurora ve Chrome/Gloss/Dark Aero/Glacier arka planlarını Skye kendisi üretir.
+`app\textures` klasöründeki bazı resimler başkalarına aittir ve yalnızca kişisel kullanım içindir
+(ayrıntı: `app/textures/SOURCE.txt`). Aurora ve Chrome/Gloss/Dark Aero/Glacier arka planlarını Skye kendisi üretir.
