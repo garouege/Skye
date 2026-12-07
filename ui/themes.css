@@ -1,0 +1,571 @@
+/* Skye'ın üç stili: Aero (style.css'teki varsayılan), XP (Luna) ve Vista (cam + aurora).
+   Her stilin gündüz ve gece hâli var; seçilen tema rengi (--accent) hepsinde kullanılır.
+   body[data-style] app.js tarafından Skye'ın ayarına göre konur. */
+
+/* ================================================================== XP: Luna */
+body[data-style="xp"] {
+  --ink: #000;
+  --ink-soft: #4d5a6e;
+  --glass: #ece9d8;
+  --glass-strong: #fbfbf7;
+  --glass-edge: #0831d9;
+  --shade: rgba(0, 0, 0, .28);
+  --bot-bg: #ffffff;
+  --user-bg: linear-gradient(180deg, color-mix(in srgb, var(--fill) 70%, white), var(--fill));
+  --radius: 6px;
+  --luna: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #0053ee 100%);
+  --luna-side: linear-gradient(180deg, #7ba2e7, #6375d6);
+  font-family: Tahoma, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+body[data-style="xp"].night {
+  --ink: #e8ecf4;
+  --ink-soft: #a9b6cc;
+  --glass: #2b3447;
+  --glass-strong: #343e53;
+  --glass-edge: #0a246a;
+  --bot-bg: #3a4560;
+  --code-bg: #10151f;
+  --luna: linear-gradient(180deg, #3a5aa8 0%, #1c3577 10%, #183070 50%, #213f8c 90%, #1c3577 100%);
+  --luna-side: linear-gradient(180deg, #2a3f75, #1d2a55);
+}
+body[data-style="xp"] .glass { backdrop-filter: none; border: 1px solid var(--glass-edge); border-radius: 8px 8px 4px 4px;
+  box-shadow: 2px 3px 8px var(--shade); }
+body[data-style="xp"] .glass::before { display: none; }
+
+/* yan panel: XP görev bölmesi (mavi zemin, beyaz grup kutuları) */
+body[data-style="xp"] .side { background: var(--luna-side); color: #fff; padding-top: 0; overflow: hidden; }
+body[data-style="xp"] .brand { background: var(--luna); border-radius: 7px 7px 0 0; text-shadow: 1px 1px 1px rgba(0,0,0,.5); }
+body[data-style="xp"]:not(.side-min) .brand { margin: 0 -12px 14px; padding: 18px 20px 16px; }
+body[data-style="xp"] .brand-name { font: bold 20px Tahoma, sans-serif; font-style: italic; }
+body[data-style="xp"] .brand-sub { color: #d6e4ff; }
+body[data-style="xp"] .new-chat {                     /* XP "Başlat" düğmesi */
+  border-radius: 3px 10px 10px 3px; font-style: italic; margin-right: -8px;
+  background: linear-gradient(180deg, #3f9f3f 0%, #5cc05c 12%, #3a9a3a 50%, #2e8b2e 90%, #3f9f3f 100%);
+  box-shadow: 1px 2px 4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+body[data-style="xp"] .list-title { color: #fff; opacity: .9; text-shadow: 1px 1px 0 rgba(0,0,0,.3); }
+body[data-style="xp"] .chat-list { background: #d6dff7; border-radius: 4px; padding: 6px; border: 1px solid #fff; box-shadow: none; }
+body[data-style="xp"].night .chat-list { background: #2b3447; border-color: #4a5a80; }
+body[data-style="xp"] .chat-item { border-radius: 3px; color: #215dc6; }
+body[data-style="xp"].night .chat-item { color: #c8d8ff; }
+body[data-style="xp"] .chat-item:hover { background: rgba(255,255,255,.6); text-decoration: underline; }
+body[data-style="xp"] .chat-item.active { background: #316ac5; color: #fff; box-shadow: none; }
+body[data-style="xp"] .chat-item.active .ci-when, body[data-style="xp"] .chat-item.active .ci-btn { color: #dfe8ff; }
+body[data-style="xp"] .side-nav { border-top-color: rgba(255,255,255,.35); }
+body[data-style="xp"] .nav-btn { color: #fff; border-radius: 3px; font-weight: bold; text-shadow: 1px 1px 1px rgba(0,0,0,.45); }
+body[data-style="xp"] .nav-btn:hover { background: rgba(255,255,255,.18); color: #fff; text-decoration: underline; }
+body[data-style="xp"] .nav-btn.active { background: #fff; color: #215dc6; box-shadow: none; }
+
+/* başlık çubukları: Luna mavisi */
+body[data-style="xp"] .top { background: var(--luna); color: #fff; border-radius: 8px 8px 0 0; text-shadow: 1px 1px 1px rgba(0,0,0,.5); }
+body[data-style="xp"] .top-title { font-weight: bold; }
+body[data-style="xp"] .top .back, body[data-style="xp"] .typing-pill { color: #fff; }
+body[data-style="xp"] .typing-pill span { background: #fff; }
+body[data-style="xp"] .top .back:hover { background: rgba(255,255,255,.2); color: #fff; }
+
+/* sohbet alanı: XP pencerelerinin içi gibi bembeyaz, mavi başlık şeridinin altına bitişik */
+body[data-style="xp"] .messages {
+  margin-top: -12px; background: rgba(255, 255, 255, .86); border: 1px solid #7f9db9; backdrop-filter: blur(8px); border-top: 0; border-radius: 0 0 3px 3px;
+  box-shadow: 2px 3px 8px var(--shade);
+}
+body[data-style="xp"].night .messages { background: rgba(31, 39, 56, .84); border-color: #56688c; }
+body[data-style="xp"] .messages::-webkit-scrollbar { width: 16px; background: #f4f3ee; border-left: 1px solid #e3e1d6; }
+body[data-style="xp"] .messages::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #c8d9fd, #b5cbf8); border: 1px solid #fff; outline: 1px solid #a7bff0; border-radius: 3px; }
+body[data-style="xp"].night .messages::-webkit-scrollbar { background: #262f42; border-left-color: #34405a; }
+body[data-style="xp"].night .messages::-webkit-scrollbar-thumb { background: #4a5f96; border-color: #2b3447; outline-color: #56688c; }
+body[data-style="xp"]:not(.night) { --bot-bg: #f5f8fe; }
+body[data-style="xp"] .note-text { background: #f4f3ee; }
+body[data-style="xp"].night .note-text { background: #2b3447; }
+
+/* mesajlar */
+body[data-style="xp"] .msg.bot .bubble { border: 1px solid #7f9db9; border-radius: 6px; box-shadow: 1px 2px 4px var(--shade); backdrop-filter: none; }
+body[data-style="xp"].night .msg.bot .bubble { border-color: #56688c; }
+body[data-style="xp"] .msg.user .bubble { border-radius: 6px; box-shadow: 1px 2px 4px var(--shade); }
+body[data-style="xp"] .note-text { backdrop-filter: none; border-color: #7f9db9; border-radius: 4px; }
+
+/* yazı kutusu ve düğmeler: XP kabartmalı düğmeler */
+body[data-style="xp"] .composer { border-radius: 4px; }
+body[data-style="xp"] .composer textarea { background: #fff; border: 1px solid #7f9db9; border-radius: 2px; padding: 8px; }
+body[data-style="xp"].night .composer textarea { background: #1f2738; border-color: #56688c; }
+body[data-style="xp"] .btn, body[data-style="xp"] .chips button, body[data-style="xp"] .seg button.on {
+  border-radius: 3px; border: 1px solid #003c74; color: #000; text-shadow: none;
+  background: linear-gradient(180deg, #fff 0%, #ecebe6 85%, #d6d0c5 100%); box-shadow: inset 0 -1px 0 #c0b9ad, 1px 1px 2px rgba(0,0,0,.15); }
+body[data-style="xp"] .btn:hover, body[data-style="xp"] .chips button:hover {
+  box-shadow: inset 0 0 0 2px #f9b33f, inset 0 -1px 0 #e5a01a; transform: none; }
+/* gönder / durdur: XP'nin yeşil "Git" düğmesi gibi dolu, ama tema renginde */
+body[data-style="xp"] .send {
+  border-radius: 3px; color: #fff; text-shadow: none; border: 1px solid color-mix(in srgb, var(--fill) 55%, black);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 50%, white) 0%, color-mix(in srgb, var(--fill) 85%, white) 40%,
+    var(--fill) 60%, color-mix(in srgb, var(--fill) 80%, black) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 1px 1px 2px rgba(0,0,0,.25); }
+body[data-style="xp"] .send:hover { box-shadow: inset 0 0 0 2px #f9b33f, 1px 1px 2px rgba(0,0,0,.25); transform: none; }
+body[data-style="xp"] .send svg { color: #fff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+body[data-style="xp"] .btn.primary { color: #fff; border-color: #0a246a; background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 55%, white), var(--fill)); }
+body[data-style="xp"] .btn.danger-soft { color: #b00; }
+body[data-style="xp"] .seg { border-radius: 3px; background: #d4d0c8; }
+body[data-style="xp"].night .seg { background: #1f2738; }
+body[data-style="xp"] .seg button { border-radius: 2px; }
+
+/* ayar kartları: XP grup kutusu (mavi başlık şeridi) */
+body[data-style="xp"] .card { border: 1px solid #fff; border-radius: 6px 6px 2px 2px; backdrop-filter: none; padding-top: 0; overflow: hidden;
+  box-shadow: 0 0 0 1px #8aa5d6, 2px 3px 8px var(--shade); }
+body[data-style="xp"] .card h3 { margin: 0 -22px 14px; padding: 8px 22px; color: #215dc6; font-size: 13px;
+  background: linear-gradient(90deg, #fff, #c6d3f7); }
+body[data-style="xp"].night .card h3 { color: #fff; background: linear-gradient(90deg, #4a5f96, #2b3a66); }
+body[data-style="xp"] .card:not(:has(h3)) { padding-top: 18px; }
+body[data-style="xp"] .switch, body[data-style="xp"] .swatch { border-radius: 3px; }
+body[data-style="xp"] .switch::after { border-radius: 2px; }
+body[data-style="xp"] .stats div { border-radius: 3px; border: 1px solid #c6d3f7; }
+body[data-style="xp"] .modal { border-radius: 8px 8px 3px 3px; padding-top: 0; overflow: hidden; }
+body[data-style="xp"] .modal-title { margin: 0 -22px 12px; padding: 8px 14px; background: var(--luna); color: #fff; font-size: 14px; text-shadow: 1px 1px 1px rgba(0,0,0,.5); }
+body[data-style="xp"] .empty h2 { font-family: "Trebuchet MS", Tahoma, sans-serif; font-style: italic; }
+
+/* başlık çubuğu: Luna mavisi, kalın italik olmayan beyaz başlık, yuvarlak köşeli düğmeler, turuncu-kırmızı kapat */
+body[data-style="xp"].frameless { padding-top: 44px; }
+body[data-style="xp"].frameless .titlebar { height: 32px; background: var(--luna); border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.25); }
+body[data-style="xp"].frameless.maxed .titlebar { border-radius: 0; }
+body[data-style="xp"] .tb-title { font: bold 13.5px Tahoma, sans-serif; color: #fff; text-shadow: 1px 1px 1px #0a1f60; }
+body[data-style="xp"] .tb-btns { align-self: center; gap: 2px; border: 0; border-radius: 0; overflow: visible; box-shadow: none; margin-right: 6px; }
+body[data-style="xp"] .tb-btn { width: 22px; height: 22px; border: 1px solid #fff; border-radius: 3px; filter: none;
+  background: radial-gradient(circle at 30% 25%, #6aa4ff 0%, #2f6ef2 45%, #1c4fd8 100%);
+  box-shadow: inset -1px -1px 2px rgba(0,0,40,.35), inset 1px 1px 1px rgba(255,255,255,.4); }
+body[data-style="xp"] .tb-btn svg { stroke-width: 2.4; }
+body[data-style="xp"] .tb-btn:hover { background: radial-gradient(circle at 30% 25%, #9cc4ff 0%, #4a8bff 45%, #2a62ea 100%); box-shadow: inset -1px -1px 2px rgba(0,0,40,.3); }
+body[data-style="xp"] .tb-btn.close { width: 22px; background: radial-gradient(circle at 30% 25%, #f39a7b 0%, #e2582f 45%, #c4380f 100%); }
+body[data-style="xp"] .tb-btn.close:hover { background: radial-gradient(circle at 30% 25%, #ffb79c 0%, #f4683c 45%, #d8451a 100%); }
+body[data-style="xp"].frameless::after { box-shadow: inset 0 0 0 3px #0054e3, inset 0 0 0 4px #0831d9; border-radius: 8px 8px 0 0; }
+body[data-style="xp"].night.frameless::after { box-shadow: inset 0 0 0 3px #1c3577, inset 0 0 0 4px #0a246a; }
+
+/* ================================================================== Vista: cam ve aurora */
+/* başlık çubuğu: koyu cam düğme grubu, parlak kırmızı kapat */
+body[data-style="vista"] .tb-btns { border-color: rgba(0,0,0,.7); border-radius: 0 0 5px 5px; box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.35); }
+body[data-style="vista"] .tb-btn { background: linear-gradient(180deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.12) 49%, rgba(0,0,0,.25) 50%, rgba(255,255,255,.1) 100%);
+  border-left-color: rgba(0,0,0,.55); }
+body[data-style="vista"] .tb-btn:hover { background: linear-gradient(180deg, rgba(180,230,255,.7) 0%, rgba(90,170,230,.55) 49%, rgba(20,90,170,.7) 50%, rgba(60,170,240,.8) 100%);
+  box-shadow: inset 0 0 8px rgba(120, 220, 255, .9); }
+body[data-style="vista"] .tb-btn.close { background: linear-gradient(180deg, #e8a59a 0%, #c9604c 49%, #a51d07 50%, #c8401e 100%); }
+body[data-style="vista"] .tb-btn.close:hover { background: linear-gradient(180deg, #ffbcae 0%, #ea7660 49%, #d1240a 50%, #ff5a2e 100%);
+  box-shadow: inset 0 0 8px rgba(255, 190, 140, .9), 0 0 12px rgba(255, 70, 30, .7); }
+body[data-style="vista"]:not(.night) .tb-title { color: #000; }
+body[data-style="vista"].frameless::after { box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.4); }
+
+body[data-style="vista"] {
+  --ink: #0e1d2c;
+  --ink-soft: #3f5970;
+  --glass: rgba(215, 232, 245, .42);
+  --glass-strong: rgba(235, 244, 252, .70);
+  --glass-edge: rgba(255, 255, 255, .55);
+  --shade: rgba(0, 20, 40, .35);
+  --bot-bg: linear-gradient(180deg, rgba(255,255,255,.80), rgba(225,238,248,.70));
+  --radius: 10px;
+  --aurora:
+    radial-gradient(60% 45% at 18% 30%, rgba(80, 230, 170, .55), transparent 70%),
+    radial-gradient(55% 40% at 70% 22%, rgba(60, 160, 255, .60), transparent 70%),
+    radial-gradient(50% 50% at 85% 80%, rgba(120, 90, 255, .40), transparent 70%),
+    radial-gradient(70% 50% at 30% 95%, rgba(0, 120, 160, .55), transparent 70%),
+    linear-gradient(160deg, #6fb6e0 0%, #2a7cb4 45%, #0d4d80 100%);
+}
+body[data-style="vista"].night {
+  --ink: #eef5fb;
+  --ink-soft: #a6bccf;
+  --glass: rgba(8, 14, 22, .55);
+  --glass-strong: rgba(12, 20, 30, .74);
+  --glass-edge: rgba(255, 255, 255, .20);
+  --shade: rgba(0, 0, 0, .6);
+  --bot-bg: linear-gradient(180deg, rgba(40,52,66,.82), rgba(16,24,34,.82));
+  --aurora:
+    radial-gradient(60% 40% at 20% 30%, rgba(40, 220, 150, .45), transparent 70%),
+    radial-gradient(50% 35% at 72% 20%, rgba(30, 120, 255, .45), transparent 70%),
+    radial-gradient(45% 45% at 85% 78%, rgba(140, 60, 255, .35), transparent 70%),
+    linear-gradient(170deg, #071a2b 0%, #04101c 60%, #02070d 100%);
+}
+body[data-style="vista"] .sky { filter: blur(0); animation: aurora 24s ease-in-out infinite alternate; }
+body[data-style="vista"] .sky::after { background: repeating-linear-gradient(100deg, transparent 0 60px, rgba(255,255,255,.035) 60px 62px); }
+
+/* cam: güçlü bulanıklık, üstte keskin parlak yarım, ince iç ışık */
+body[data-style="vista"] .glass { backdrop-filter: blur(28px) saturate(1.8); border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.35), 0 12px 40px var(--shade); }
+body[data-style="vista"] .glass::before { height: 50%; border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,.10)); }
+body[data-style="vista"] .side::before { height: 150px; }      /* uzun panelde parlama sadece üstte */
+body[data-style="vista"] .brand { border-radius: 10px 10px 0 0;     /* Vista: koyu lacivert cam şerit */
+  background: linear-gradient(180deg, rgba(58,92,150,.96) 0%, rgba(24,52,100,.96) 50%, rgba(10,28,62,.97) 51%, rgba(20,44,88,.96) 100%); }
+body[data-style="vista"].night .brand {
+  background: linear-gradient(180deg, rgba(44,62,96,.96) 0%, rgba(20,32,58,.96) 50%, rgba(8,16,34,.97) 51%, rgba(16,26,48,.96) 100%); }
+/* Vista: sohbet listesi ince koyu çerçeveli, içi hafif beyaz cam kutu */
+body[data-style="vista"] .chat-list { border-radius: 6px; background: rgba(255,255,255,.26);
+  border: 1px solid rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+body[data-style="vista"].night .chat-list { background: rgba(0,0,0,.22); border-color: rgba(0,0,0,.55);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+body[data-style="vista"].night .glass::before { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03)); }
+
+body[data-style="vista"] .new-chat, body[data-style="vista"] .send, body[data-style="vista"] .btn.primary, body[data-style="vista"] .seg button.on {
+  border-radius: 6px; border: 1px solid rgba(0,0,0,.55);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 45%, white) 0%, color-mix(in srgb, var(--fill) 70%, white) 49%,
+    color-mix(in srgb, var(--fill) 85%, black) 50%, var(--fill) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+body[data-style="vista"] .new-chat:hover, body[data-style="vista"] .send:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 0 22px color-mix(in srgb, var(--accent) 70%, transparent); }
+body[data-style="vista"] .msg.bot .bubble { border-radius: 10px; border-top-left-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.6), 0 8px 24px var(--shade); }
+body[data-style="vista"] .msg.user .bubble { border-radius: 10px; border-top-right-radius: 3px; border: 1px solid rgba(0,0,0,.35);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 55%, white) 0%, color-mix(in srgb, var(--fill) 75%, white) 49%, var(--fill) 50%, color-mix(in srgb, var(--fill) 80%, black) 100%); }
+body[data-style="vista"] .chat-item, body[data-style="vista"] .nav-btn { border-radius: 4px; border: 1px solid transparent; }
+body[data-style="vista"] .chat-item:hover, body[data-style="vista"] .nav-btn:hover {          /* Vista seçim kutusu */
+  background: linear-gradient(180deg, rgba(225,245,255,.45), rgba(180,225,250,.30)); border-color: rgba(120,190,240,.7); }
+body[data-style="vista"] .chat-item.active, body[data-style="vista"] .nav-btn.active {
+  background: linear-gradient(180deg, rgba(205,235,255,.75), rgba(150,205,245,.55)); border-color: #7cb8e8; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); color: var(--ink); }
+body[data-style="vista"].night .chat-item.active, body[data-style="vista"].night .nav-btn.active {
+  background: linear-gradient(180deg, rgba(90,150,210,.45), rgba(40,90,150,.40)); border-color: rgba(120,190,240,.6); color: #fff; }
+body[data-style="vista"] .card { border-radius: 10px; backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 0 0 1px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.5), 0 10px 30px var(--shade); }
+body[data-style="vista"] .seg, body[data-style="vista"] .btn, body[data-style="vista"] .chips button { border-radius: 6px; }
+body[data-style="vista"] .modal { border-radius: 10px; }
+body[data-style="vista"] .empty-orb { filter: drop-shadow(0 0 28px color-mix(in srgb, var(--bright) 70%, transparent)); }
+
+body[data-style="vista"] .new-chat, body[data-style="vista"] .send, body[data-style="vista"] .btn.primary,
+body[data-style="vista"] .seg button.on { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.65); }
+
+/* gündüz: manzara/aurora üstündeki karşılama yazısı okunsun */
+body[data-style="xp"]:not(.night) .empty h2 { color: #215dc6; text-shadow: none; }   /* XP: beyaz zemin üstünde */
+
+/* Vista sohbet alanı: beyaza yakın cam sayfa, ince koyu çerçeve ve iç ışık */
+body[data-style="vista"] .messages { border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(244,249,253,.74));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.8), 0 12px 40px var(--shade); }
+body[data-style="vista"].night .messages { background: linear-gradient(180deg, rgba(14,20,28,.76), rgba(8,12,18,.72));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.1), 0 12px 40px var(--shade); }
+body[data-style="vista"]:not(.night) { --bot-bg: linear-gradient(180deg, #f6fbff, #e6f0f8); }
+body[data-style="vista"]:not(.night) .empty h2 { color: #0e3d66; text-shadow: 0 0 10px #fff; }
+
+@keyframes aurora { from { transform: scale(1.03) translateX(-1.5%); } to { transform: scale(1.08) translateX(1.5%); } }
+
+/* ================================================================== Chrome: Y2K sıvı krom */
+/* gümüş metal paneller, ayna gibi parlayan hap düğmeler; tema rengi metale vuran yansıma olarak gelir */
+body[data-style="chrome"] {
+  --ink: #161b23;
+  --ink-soft: #4b5563;
+  --glass: linear-gradient(180deg, rgba(252,253,254,.90), rgba(214,220,229,.86));
+  --glass-strong: rgba(255, 255, 255, .92);
+  --glass-edge: rgba(255, 255, 255, .95);
+  --shade: rgba(12, 16, 24, .32);
+  --bot-bg: linear-gradient(180deg, #ffffff 0%, #eef1f5 50%, #dde2e9 100%);
+  --radius: 18px;
+  --chrome: linear-gradient(180deg, #fefefe 0%, #dfe3e9 38%, #9aa3b0 50%, #c6ccd5 62%, #eef1f4 100%);
+  --chrome-accent: linear-gradient(180deg, color-mix(in srgb, var(--fill) 25%, white) 0%,
+    color-mix(in srgb, var(--fill) 60%, #e9edf2) 42%, color-mix(in srgb, var(--fill) 80%, #3b4250) 50%,
+    color-mix(in srgb, var(--fill) 85%, #5b6472) 62%, color-mix(in srgb, var(--fill) 45%, white) 100%);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+body[data-style="chrome"].night {
+  --ink: #edf0f5;
+  --ink-soft: #a7b0bd;
+  --glass: linear-gradient(180deg, rgba(76,82,94,.86), rgba(28,31,37,.88));
+  --glass-strong: rgba(70, 76, 88, .92);
+  --glass-edge: rgba(255, 255, 255, .28);
+  --shade: rgba(0, 0, 0, .6);
+  --bot-bg: linear-gradient(180deg, #5a616d 0%, #3a3f48 50%, #2a2e35 100%);
+  --chrome: linear-gradient(180deg, #8d95a2 0%, #555c68 40%, #23262c 50%, #3c414a 65%, #6b7380 100%);
+}
+body[data-style="chrome"] .glass { background: var(--glass); backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--glass-edge); border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(60,68,82,.55), inset 0 1px 0 #fff, inset 0 -10px 18px rgba(80,90,110,.18), 0 12px 34px var(--shade); }
+body[data-style="chrome"].night .glass { box-shadow: 0 0 0 1px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25),
+  inset 0 -10px 18px rgba(0,0,0,.25), 0 12px 34px var(--shade); }
+body[data-style="chrome"] .glass::before { height: 42%; border-radius: 18px 18px 50% 50% / 18px 18px 14px 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); }
+body[data-style="chrome"].night .glass::before { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); }
+/* başlık şeritleri: ayna krom */
+body[data-style="chrome"] .brand, body[data-style="chrome"] .top { background: var(--chrome); color: #161b23;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.35), 0 3px 10px var(--shade); }
+body[data-style="chrome"] .brand { border-radius: 18px 18px 0 0; }
+body[data-style="chrome"].night .brand, body[data-style="chrome"].night .top { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.6), 0 3px 10px var(--shade); }
+body[data-style="chrome"] .brand .brand-sub { color: #3a4350; }
+body[data-style="chrome"].night .brand .brand-sub { color: #d5dbe4; }
+body[data-style="chrome"] .brand-name { font-style: italic; font-weight: 800; letter-spacing: .5px; }
+body[data-style="chrome"] .side-toggle { color: #2a313c; background: rgba(255,255,255,.5); }
+body[data-style="chrome"].night .side-toggle { color: #fff; background: rgba(255,255,255,.12); }
+body[data-style="chrome"] .top .back, body[data-style="chrome"] .typing-pill { color: inherit; }
+/* düğmeler: tema renginde krom haplar; ikincil düğmeler gümüş */
+body[data-style="chrome"] .new-chat, body[data-style="chrome"] .send, body[data-style="chrome"] .btn.primary,
+body[data-style="chrome"] .seg button.on {
+  border-radius: 999px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); background: var(--chrome-accent);
+  border: 1px solid color-mix(in srgb, var(--fill) 45%, #1d222a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,0,0,.25), 0 2px 8px var(--shade); }
+body[data-style="chrome"] .new-chat:hover, body[data-style="chrome"] .send:hover {
+  box-shadow: inset 0 1px 0 #fff, 0 0 14px color-mix(in srgb, var(--bright) 60%, transparent); }
+body[data-style="chrome"] .btn, body[data-style="chrome"] .chips button {
+  border-radius: 999px; color: #161b23; background: linear-gradient(180deg, #fff 0%, #e3e7ec 48%, #b8c0cb 52%, #e7eaee 100%);
+  border: 1px solid #7a8392; box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(0,0,0,.2); text-shadow: 0 1px 0 #fff; }
+body[data-style="chrome"] .btn.danger-soft { color: #b3261e; }
+body[data-style="gloss"]:not(.night) .btn.danger-soft { color: #c0281c; }
+body[data-style="chrome"] .seg { border-radius: 999px; }
+body[data-style="chrome"] .seg button { border-radius: 999px; }
+/* sohbet: açık gümüş sayfa, balonlar metal */
+body[data-style="chrome"] .messages { border-radius: 18px; background: linear-gradient(180deg, rgba(253,254,255,.88), rgba(226,231,238,.82));
+  box-shadow: 0 0 0 1px rgba(60,68,82,.5), inset 0 1px 0 #fff, 0 12px 34px var(--shade); }
+body[data-style="chrome"].night .messages { background: linear-gradient(180deg, rgba(46,50,58,.84), rgba(20,22,27,.82));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14), 0 12px 34px var(--shade); }
+body[data-style="chrome"]:not(.night) { --bot-bg: linear-gradient(180deg, #ffffff 0%, #eef1f5 50%, #dde2e9 100%); }
+body[data-style="chrome"] .msg.bot .bubble { border: 1px solid #9aa3b0; box-shadow: inset 0 1px 0 #fff, 0 4px 14px var(--shade); }
+body[data-style="chrome"].night .msg.bot .bubble { border-color: #22262c; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 4px 14px var(--shade); }
+body[data-style="chrome"] .msg.user .bubble { background: var(--chrome-accent); border: 1px solid color-mix(in srgb, var(--fill) 45%, #1d222a);
+  text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px var(--shade); }
+body[data-style="chrome"] .chat-list { border-radius: 12px; }
+body[data-style="chrome"] .chat-item { border-radius: 999px; }
+body[data-style="chrome"] .chat-item.active { background: linear-gradient(180deg, #fff, #d9dee5); border: 1px solid #8f98a6;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px var(--shade); color: #161b23; }
+body[data-style="chrome"].night .chat-item.active { background: linear-gradient(180deg, #6b7380, #3b4049); border-color: #1d2026; color: #fff; }
+body[data-style="chrome"] .card { border-radius: 18px; }
+body[data-style="chrome"] .modal { border-radius: 18px; }
+body[data-style="chrome"] .messages::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #f4f6f8, #a9b1bd); border-radius: 10px; }
+body[data-style="chrome"] .empty h2 { font-style: italic; color: #2a313c; text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(0,0,0,.2); }
+body[data-style="chrome"].night .empty h2 { color: #f2f4f7; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+body[data-style="chrome"] .tb-btns { border-radius: 0 0 10px 10px; border-color: #5b6472; }
+body[data-style="chrome"] .tb-btn { background: linear-gradient(180deg, #fff 0%, #d5dae2 48%, #9aa3b0 52%, #dfe3e9 100%); color: #222831;
+  filter: none; border-left-color: #7a8392; }
+body[data-style="chrome"].frameless::after { box-shadow: inset 0 0 0 1px rgba(40,46,56,.7), inset 0 0 0 2px rgba(255,255,255,.6); }
+
+/* ================================================================== Gloss: Web 2.0 jöle */
+/* beyaz, ince çizgili sade paneller; bütün parlaklık tema rengindeki jöle düğmelerde */
+body[data-style="gloss"] {
+  --ink: #1d2b3a;
+  --ink-soft: #5b6b7c;
+  --glass: rgba(255, 255, 255, .88);
+  --glass-strong: #ffffff;
+  --glass-edge: #c9d3de;
+  --shade: rgba(30, 60, 100, .16);
+  --bot-bg: linear-gradient(180deg, #ffffff, #f2f5f9);
+  --radius: 14px;
+  --stripes: repeating-linear-gradient(0deg, rgba(20,50,90,.025) 0 2px, transparent 2px 4px);
+  --jelly: linear-gradient(180deg, color-mix(in srgb, var(--fill) 35%, white) 0%, color-mix(in srgb, var(--fill) 70%, white) 48%,
+    var(--fill) 50%, color-mix(in srgb, var(--fill) 80%, white) 100%);
+  font-family: "Lucida Grande", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+body[data-style="gloss"].night {
+  --ink: #e8eef6;
+  --ink-soft: #9eacbd;
+  --glass: rgba(20, 28, 42, .88);
+  --glass-strong: rgba(34, 46, 64, .95);
+  --glass-edge: rgba(255, 255, 255, .14);
+  --shade: rgba(0, 0, 0, .5);
+  --bot-bg: linear-gradient(180deg, #2d3a4e, #1d2635);
+  --stripes: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px);
+}
+body[data-style="gloss"] .glass { background: var(--stripes), var(--glass); backdrop-filter: blur(6px);
+  border: 1px solid var(--glass-edge); border-radius: 14px; box-shadow: 0 4px 18px var(--shade); }
+body[data-style="gloss"] .glass::before { display: none; }
+/* jöle: tema rengi, üst yarı parlak, alt kenarda iç ışık */
+body[data-style="gloss"] .brand, body[data-style="gloss"] .new-chat, body[data-style="gloss"] .send,
+body[data-style="gloss"] .btn.primary, body[data-style="gloss"] .seg button.on, body[data-style="gloss"] .msg.user .bubble {
+  background: var(--jelly); color: #fff; text-shadow: 0 1px 1px color-mix(in srgb, var(--fill) 60%, black);
+  border: 1px solid color-mix(in srgb, var(--fill) 70%, black);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -3px 6px color-mix(in srgb, var(--fill) 50%, white), 0 2px 6px var(--shade); }
+body[data-style="gloss"] .brand { border-radius: 14px 14px 0 0; border-width: 0 0 1px; }
+body[data-style="gloss"] .brand .brand-sub { color: rgba(255,255,255,.9); }
+body[data-style="gloss"] .brand-name { font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
+body[data-style="gloss"] .new-chat, body[data-style="gloss"] .send, body[data-style="gloss"] .btn.primary,
+body[data-style="gloss"] .seg button.on { border-radius: 999px; }
+body[data-style="gloss"] .new-chat:hover, body[data-style="gloss"] .send:hover { filter: brightness(1.1) saturate(1.1); }
+body[data-style="gloss"] .btn, body[data-style="gloss"] .chips button {
+  border-radius: 999px; color: #1d2b3a; text-shadow: 0 1px 0 #fff; border: 1px solid #b4bfcc;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 48%, #e2e7ee 50%, #f3f5f8 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(30,60,100,.15); }
+body[data-style="gloss"].night .btn, body[data-style="gloss"].night .chips button { color: #e8eef6; text-shadow: none; border-color: #46546a;
+  background: linear-gradient(180deg, #44526a 0%, #36435a 48%, #2a3548 50%, #34405a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+body[data-style="gloss"] .seg, body[data-style="gloss"] .seg button { border-radius: 999px; }
+/* üst çubuk: beyaz, altında ince tema rengi çizgi */
+body[data-style="gloss"] .top { border-radius: 14px; box-shadow: inset 0 -3px 0 var(--fill), 0 4px 18px var(--shade); }
+body[data-style="gloss"] .top-title { font-weight: 700; }
+body[data-style="gloss"] .messages { border-radius: 14px; background: var(--stripes), rgba(255,255,255,.9); border: 1px solid #c9d3de;
+  box-shadow: 0 4px 18px var(--shade); }
+body[data-style="gloss"].night .messages { background: var(--stripes), rgba(18,26,38,.88); border-color: rgba(255,255,255,.12); }
+body[data-style="gloss"]:not(.night) { --bot-bg: linear-gradient(180deg, #ffffff, #f2f5f9); }
+body[data-style="gloss"] .msg.bot .bubble { border: 1px solid #c9d3de; box-shadow: 0 2px 8px var(--shade); }
+body[data-style="gloss"].night .msg.bot .bubble { border-color: rgba(255,255,255,.12); }
+body[data-style="gloss"] .msg.user .bubble { border-radius: 14px; border-top-right-radius: 5px; }
+body[data-style="gloss"] .chat-list { border-radius: 10px; background: #fff; border-color: #d4dce5; }
+body[data-style="gloss"].night .chat-list { background: rgba(0,0,0,.2); border-color: rgba(255,255,255,.1); }
+body[data-style="gloss"] .chat-item { border-radius: 8px; }
+body[data-style="gloss"] .chat-item.active { background: color-mix(in srgb, var(--fill) 16%, white); color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fill) 45%, white); }
+body[data-style="gloss"].night .chat-item.active { background: color-mix(in srgb, var(--fill) 28%, #1d2635);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fill) 50%, transparent); }
+body[data-style="gloss"] .card { border-radius: 14px; }
+body[data-style="gloss"] .card h3 { color: var(--accent); }
+body[data-style="gloss"] .modal { border-radius: 14px; }
+body[data-style="gloss"] .messages::-webkit-scrollbar-thumb { background: var(--jelly); border-radius: 10px; }
+body[data-style="gloss"] .empty h2 { font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; color: var(--accent); text-shadow: 0 1px 0 #fff; }
+body[data-style="gloss"].night .empty h2 { text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+body[data-style="gloss"] .tb-btns { border-radius: 0 0 8px 8px; border-color: #9aa8b8; }
+body[data-style="gloss"] .tb-btn { background: linear-gradient(180deg, #fff 0%, #eef2f6 48%, #d9e0e8 50%, #eef1f5 100%); color: #33414f; filter: none;
+  border-left-color: #b4bfcc; }
+body[data-style="gloss"] .tb-btn.close { background: linear-gradient(180deg, #ffb3a6 0%, #f2725a 48%, #d9391c 50%, #f0664a 100%); color: #fff; }
+body[data-style="gloss"].frameless::after { box-shadow: inset 0 0 0 1px #9aa8b8, inset 0 0 0 2px rgba(255,255,255,.7); }
+
+/* ================================================================== Dark Aero: koyu cam ve neon */
+/* gündüz de koyu (app.js 'night' sınıfını hep koyar); kenarlar ve düğmeler tema renginde parlar */
+body[data-style="darkaero"] {
+  --ink: #e8eef6;
+  --ink-soft: #9aa7b8;
+  --glass: rgba(10, 13, 18, .74);
+  --glass-strong: rgba(20, 25, 34, .90);
+  --glass-edge: rgba(255, 255, 255, .10);
+  --shade: rgba(0, 0, 0, .6);
+  --bot-bg: linear-gradient(180deg, rgba(36,42,52,.92), rgba(14,17,23,.92));
+  --code-bg: #05070a;
+  --radius: 10px;
+  --neon: color-mix(in srgb, var(--bright) 70%, white);
+  --dark-glass: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 49%, rgba(0,0,0,.25) 50%, rgba(255,255,255,.05) 100%);
+}
+body[data-style="darkaero"] .glass { background: var(--glass); backdrop-filter: blur(20px) saturate(1.4); border-radius: 10px;
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08), 0 14px 44px var(--shade); }
+body[data-style="darkaero"] .glass::before { border-radius: 10px 10px 0 0; height: 40%;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0)); }
+/* başlık şeritleri: siyah cam, altında tema renginde ışık çizgisi */
+body[data-style="darkaero"] .brand, body[data-style="darkaero"] .top { color: #fff;
+  background: linear-gradient(180deg, #2a3039 0%, #12161c 50%, #050608 51%, #11151b 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 var(--neon), 0 4px 18px color-mix(in srgb, var(--bright) 22%, transparent); }
+body[data-style="darkaero"] .brand { border-radius: 10px 10px 0 0; }
+body[data-style="darkaero"] .top { border-radius: 10px; border: 1px solid rgba(255,255,255,.08); }
+body[data-style="darkaero"] .brand-name, body[data-style="darkaero"] .top-title {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--bright) 70%, transparent), 0 1px 2px #000; }
+body[data-style="darkaero"] .brand .brand-sub { color: var(--neon); }
+/* düğmeler: koyu cam, tema renginde neon kenar ve parıltı */
+body[data-style="darkaero"] .new-chat, body[data-style="darkaero"] .send, body[data-style="darkaero"] .btn.primary,
+body[data-style="darkaero"] .seg button.on, body[data-style="darkaero"] .msg.user .bubble {
+  color: #fff; text-shadow: 0 0 6px color-mix(in srgb, var(--bright) 80%, transparent);
+  background: var(--dark-glass), color-mix(in srgb, var(--fill) 45%, #05070a); border: 1px solid var(--neon);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--bright) 50%, transparent), inset 0 0 10px color-mix(in srgb, var(--bright) 30%, transparent); }
+body[data-style="darkaero"] .new-chat:hover, body[data-style="darkaero"] .send:hover {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--bright) 80%, transparent), inset 0 0 12px color-mix(in srgb, var(--bright) 45%, transparent); }
+body[data-style="darkaero"] .new-chat, body[data-style="darkaero"] .send, body[data-style="darkaero"] .btn.primary { border-radius: 8px; }
+body[data-style="darkaero"] .btn, body[data-style="darkaero"] .chips button { border-radius: 8px; color: #dfe7f1;
+  background: var(--dark-glass), #12161d; border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+body[data-style="darkaero"] .btn:hover, body[data-style="darkaero"] .chips button:hover { border-color: var(--neon);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bright) 40%, transparent); }
+body[data-style="darkaero"] .seg { border-radius: 8px; background: rgba(0,0,0,.35); }
+body[data-style="darkaero"] .seg button { border-radius: 6px; }
+/* sohbet: koyu cam sayfa, ince neon kenar */
+body[data-style="darkaero"] .messages { border-radius: 10px; background: linear-gradient(180deg, rgba(12,15,20,.80), rgba(5,7,10,.78));
+  border: 1px solid rgba(255,255,255,.07);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.8), 0 0 0 2px color-mix(in srgb, var(--bright) 18%, transparent), 0 14px 44px var(--shade); }
+body[data-style="darkaero"] .msg.bot .bubble { border: 1px solid rgba(255,255,255,.10); border-radius: 10px; border-top-left-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 20px var(--shade); }
+body[data-style="darkaero"] .msg.user .bubble { border-radius: 10px; border-top-right-radius: 3px; }
+body[data-style="darkaero"] .chat-list { border-radius: 8px; background: rgba(0,0,0,.30); border-color: rgba(255,255,255,.08); }
+body[data-style="darkaero"] .chat-item { border-radius: 6px; }
+body[data-style="darkaero"] .chat-item:hover { background: rgba(255,255,255,.05); }
+body[data-style="darkaero"] .chat-item.active { background: linear-gradient(90deg, color-mix(in srgb, var(--bright) 22%, transparent), rgba(255,255,255,.03));
+  box-shadow: inset 3px 0 0 var(--neon); color: #fff; }
+body[data-style="darkaero"] .nav-btn.active { box-shadow: inset 3px 0 0 var(--neon); }
+body[data-style="darkaero"] .card { border-radius: 10px; }
+body[data-style="darkaero"] .card h3 { color: var(--neon); text-shadow: 0 0 8px color-mix(in srgb, var(--bright) 50%, transparent); }
+body[data-style="darkaero"] .modal { border-radius: 10px; }
+body[data-style="darkaero"] .messages::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--bright) 45%, #1a1f27); border-radius: 10px; }
+body[data-style="darkaero"] .empty h2 { color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--bright) 80%, transparent), 0 2px 4px #000; }
+body[data-style="darkaero"] .empty-orb { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--bright) 70%, transparent)); }
+body[data-style="darkaero"] .tb-title { color: #fff; text-shadow: 0 0 8px color-mix(in srgb, var(--bright) 60%, transparent); }
+body[data-style="darkaero"] .tb-btns { border-color: rgba(0,0,0,.9); border-radius: 0 0 6px 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+body[data-style="darkaero"] .tb-btn { background: var(--dark-glass), #0d1015; border-left-color: rgba(255,255,255,.1); }
+body[data-style="darkaero"] .tb-btn:hover { background: var(--dark-glass), color-mix(in srgb, var(--fill) 45%, #05070a);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--bright) 60%, transparent); }
+body[data-style="darkaero"] .tb-btn.close:hover { background: linear-gradient(180deg, #ff9b86 0%, #d8442a 49%, #a51d07 50%, #e0451f 100%); box-shadow: 0 0 12px rgba(255,70,30,.7); }
+body[data-style="darkaero"].frameless::after { box-shadow: inset 0 0 0 1px rgba(0,0,0,.9), inset 0 0 0 2px color-mix(in srgb, var(--bright) 25%, transparent); }
+
+/* ================================================================== Glacier: Frutiger Glacier (buzlu cam) */
+/* buğulu, çok bulanık buz camı; kenarlarda soğuk iç ışık; düğmeler tema renginde buz kristali */
+body[data-style="glacier"] {
+  --ink: #0f2a40;
+  --ink-soft: #4a6a84;
+  --glass: rgba(236, 246, 253, .52);
+  --glass-strong: rgba(248, 252, 255, .80);
+  --glass-edge: rgba(255, 255, 255, .90);
+  --shade: rgba(20, 70, 110, .20);
+  --bot-bg: linear-gradient(180deg, rgba(255,255,255,.92), rgba(228,242,251,.86));
+  --radius: 16px;
+  --frost: radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.55), transparent 55%),
+           radial-gradient(80% 50% at 100% 100%, rgba(200,235,255,.35), transparent 60%);
+  --ice: linear-gradient(180deg, color-mix(in srgb, var(--fill) 25%, white) 0%, color-mix(in srgb, var(--fill) 55%, #e6f5fc) 48%,
+    color-mix(in srgb, var(--fill) 85%, #4d86ad) 52%, color-mix(in srgb, var(--fill) 60%, #d9f0fb) 100%);
+  font-family: "Segoe UI", "Frutiger", "Myriad Pro", sans-serif;
+}
+body[data-style="glacier"].night {
+  --ink: #e6f3fb;
+  --ink-soft: #9dbbd0;
+  --glass: rgba(10, 26, 44, .55);
+  --glass-strong: rgba(18, 40, 64, .80);
+  --glass-edge: rgba(170, 225, 255, .35);
+  --shade: rgba(0, 10, 25, .55);
+  --bot-bg: linear-gradient(180deg, rgba(30,58,88,.88), rgba(12,28,46,.86));
+  --frost: radial-gradient(120% 60% at 15% 0%, rgba(170,225,255,.14), transparent 55%),
+           radial-gradient(80% 50% at 100% 100%, rgba(120,200,255,.10), transparent 60%);
+}
+body[data-style="glacier"] .glass { background: var(--frost), var(--glass); backdrop-filter: blur(30px) saturate(1.6) brightness(1.06);
+  border: 1px solid var(--glass-edge); border-radius: 16px;
+  box-shadow: inset 0 0 22px rgba(210,240,255,.55), inset 0 1px 0 #fff, 0 12px 40px var(--shade); }
+body[data-style="glacier"].night .glass { backdrop-filter: blur(30px) saturate(1.5);
+  box-shadow: inset 0 0 22px rgba(120,200,255,.14), inset 0 1px 0 rgba(200,240,255,.3), 0 12px 40px var(--shade); }
+body[data-style="glacier"] .glass::before { border-radius: 16px 16px 50% 50% / 16px 16px 12px 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+body[data-style="glacier"].night .glass::before { background: linear-gradient(180deg, rgba(200,240,255,.12), rgba(255,255,255,0)); }
+/* başlık şeridi ve düğmeler: buz kristali (üst yarı buğulu beyaz, alt yarı tema renginde derin buz) */
+body[data-style="glacier"] .brand, body[data-style="glacier"] .new-chat, body[data-style="glacier"] .send,
+body[data-style="glacier"] .btn.primary, body[data-style="glacier"] .seg button.on, body[data-style="glacier"] .msg.user .bubble {
+  background: var(--ice); color: #fff; text-shadow: 0 1px 2px color-mix(in srgb, var(--fill) 50%, #062033);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 12px rgba(220,245,255,.6), 0 3px 12px color-mix(in srgb, var(--accent) 30%, transparent); }
+body[data-style="glacier"].night .brand, body[data-style="glacier"].night .new-chat, body[data-style="glacier"].night .send,
+body[data-style="glacier"].night .btn.primary, body[data-style="glacier"].night .seg button.on, body[data-style="glacier"].night .msg.user .bubble {
+  border-color: rgba(190,235,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 12px rgba(160,220,255,.35),
+  0 0 14px color-mix(in srgb, var(--bright) 35%, transparent); }
+body[data-style="glacier"] .brand { border-radius: 16px 16px 0 0; border-width: 0 0 1px; }
+body[data-style="glacier"] .brand .brand-sub { color: rgba(255,255,255,.92); }
+body[data-style="glacier"] .new-chat, body[data-style="glacier"] .send, body[data-style="glacier"] .btn.primary { border-radius: 12px; }
+body[data-style="glacier"] .new-chat:hover, body[data-style="glacier"] .send:hover { filter: brightness(1.08);
+  box-shadow: inset 0 1px 0 #fff, 0 0 18px color-mix(in srgb, var(--bright) 55%, transparent); }
+body[data-style="glacier"] .btn, body[data-style="glacier"] .chips button { border-radius: 12px; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(222,240,251,.70)); border: 1px solid rgba(255,255,255,.95);
+  box-shadow: inset 0 0 8px rgba(200,235,255,.6), 0 2px 6px var(--shade); }
+body[data-style="glacier"].night .btn, body[data-style="glacier"].night .chips button {
+  background: linear-gradient(180deg, rgba(60,100,140,.55), rgba(20,44,70,.55)); border-color: rgba(170,225,255,.35);
+  box-shadow: inset 0 0 8px rgba(120,200,255,.18); }
+body[data-style="glacier"] .seg { border-radius: 12px; }
+body[data-style="glacier"] .seg button { border-radius: 10px; }
+body[data-style="glacier"] .top { border-radius: 16px; }
+/* sohbet: buğulu beyaz buz sayfası */
+body[data-style="glacier"] .messages { border-radius: 16px; background: var(--frost), linear-gradient(180deg, rgba(250,253,255,.80), rgba(232,244,252,.72));
+  border: 1px solid rgba(255,255,255,.95); backdrop-filter: blur(30px) saturate(1.4);
+  box-shadow: inset 0 0 26px rgba(205,238,255,.6), 0 12px 40px var(--shade); }
+body[data-style="glacier"].night .messages { background: var(--frost), linear-gradient(180deg, rgba(14,32,52,.78), rgba(8,20,34,.74));
+  border-color: rgba(170,225,255,.30); box-shadow: inset 0 0 26px rgba(120,200,255,.10), 0 12px 40px var(--shade); }
+body[data-style="glacier"]:not(.night) { --bot-bg: linear-gradient(180deg, rgba(255,255,255,.95), rgba(230,243,252,.90)); }
+body[data-style="glacier"] .msg.bot .bubble { border: 1px solid rgba(255,255,255,.95); border-radius: 16px; border-top-left-radius: 5px;
+  box-shadow: inset 0 0 10px rgba(205,238,255,.5), 0 4px 16px var(--shade); }
+body[data-style="glacier"].night .msg.bot .bubble { border-color: rgba(170,225,255,.25); box-shadow: inset 0 0 10px rgba(120,200,255,.12), 0 4px 16px var(--shade); }
+body[data-style="glacier"] .msg.user .bubble { border-radius: 16px; border-top-right-radius: 5px; }
+body[data-style="glacier"] .chat-list { border-radius: 12px; background: rgba(255,255,255,.35); border-color: rgba(255,255,255,.85);
+  box-shadow: inset 0 0 12px rgba(205,238,255,.5); }
+body[data-style="glacier"].night .chat-list { background: rgba(10,26,44,.35); border-color: rgba(170,225,255,.2); box-shadow: inset 0 0 12px rgba(120,200,255,.08); }
+body[data-style="glacier"] .chat-item { border-radius: 10px; }
+body[data-style="glacier"] .chat-item.active { background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px #fff, 0 2px 10px var(--shade),
+  inset 0 0 10px color-mix(in srgb, var(--bright) 25%, transparent); }
+body[data-style="glacier"].night .chat-item.active { background: rgba(120,190,240,.16); box-shadow: inset 0 0 0 1px rgba(170,225,255,.35); color: #fff; }
+body[data-style="glacier"] .card { border-radius: 16px; }
+body[data-style="glacier"] .modal { border-radius: 16px; }
+body[data-style="glacier"] .messages::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--bright) 40%, #cfe8f7)); border-radius: 10px; }
+body[data-style="glacier"]:not(.night) .empty h2 { color: #0f3a5c; text-shadow: 0 0 12px #fff, 0 0 4px #fff; }
+body[data-style="glacier"].night .empty h2 { color: #f2faff; text-shadow: 0 0 14px color-mix(in srgb, var(--bright) 60%, transparent); }
+body[data-style="glacier"] .tb-btns { border-color: rgba(255,255,255,.9); border-radius: 0 0 10px 10px; box-shadow: inset 0 0 8px rgba(200,235,255,.6), 0 2px 6px var(--shade); }
+body[data-style="glacier"] .tb-btn { background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(205,232,248,.55)); color: #2a5574;
+  filter: none; border-left-color: rgba(255,255,255,.9); }
+body[data-style="glacier"].night .tb-btn { background: linear-gradient(180deg, rgba(80,130,170,.5), rgba(20,44,70,.5)); color: #e6f3fb; }
+body[data-style="glacier"].frameless::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 14px rgba(200,235,255,.45); }
+
+/* sohbet kutusu saydamlığı (üç nokta menüsü): her temada mesaj alanının zemini aynı oranda saydamlaşır;
+   --chat-a: 0,8 (temaya yakın) -> 0,08 (neredeyse cam). Balonlar okunur kalsın diye dokunulmaz. */
+html body.chat-alpha .main .messages { background: rgba(255, 255, 255, var(--chat-a));
+  backdrop-filter: blur(var(--chat-blur, 8px)); }
+html body.chat-alpha.night .main .messages { background: rgba(14, 22, 32, var(--chat-a)); }
+html body.chat-alpha[data-style="xp"].night .main .messages { background: rgba(31, 39, 56, var(--chat-a)); }

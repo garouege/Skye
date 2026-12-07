@@ -1,0 +1,105 @@
+/* Skye karakteri: parlak cam insan figürü (ui/mascot.js çizer). Bütün animasyonlar burada; sohbet penceresi
+   kullanır. Durumlar kapsayıcının sınıflarıyla seçilir:
+   .sk-busy (düşünüyor), .sk-live (konuşuyor), .sk-sleep (uyuyor), .sk-happy (sevindi), .sk-work (iş yapıyor), .sk-left (sola dönük) */
+.skye-svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: none; }
+.skye-svg .sk-edge { stroke: color-mix(in srgb, var(--bright) 22%, #050507); stroke-width: 3.2; stroke-linejoin: round; }
+/* küçük boyutta (sohbet, başlık) ince çizgi tırtıklı görünmesin: kalın ve yumuşak dış çizgi */
+:is(.avatar, .brand-icon) .skye-svg .sk-edge { stroke-width: 5.5; stroke: color-mix(in srgb, var(--bright) 35%, #0a0b0e); }
+:is(.avatar, .brand-icon) .skye-svg { shape-rendering: geometricPrecision; }
+.skye-svg .sk-think circle, .skye-svg .sk-zz text, .skye-svg .sk-sparks path { opacity: 0; }
+.skye-svg .sk-think circle { fill: #fff; stroke: color-mix(in srgb, var(--bright) 60%, white); stroke-width: 1.5; }
+.skye-svg .sk-zz text { font: 700 15px "Segoe UI", sans-serif; fill: #fff; stroke: color-mix(in srgb, var(--bright) 55%, #123); stroke-width: .8; }
+.skye-svg .sk-sparks path { fill: #fff; filter: drop-shadow(0 0 3px var(--bright)); }
+.skye-svg .sk-shadow { fill: rgba(0, 0, 0, .22); transform-origin: 80px 170px; animation: sk-shadow 4s ease-in-out infinite; }
+.skye-svg .sk-bubbles circle { fill: color-mix(in srgb, var(--bright) 30%, white); opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: sk-bubble 5s ease-in infinite; }
+.skye-svg .sk-bubbles circle:nth-child(2) { animation-delay: 1.7s; }
+.skye-svg .sk-bubbles circle:nth-child(3) { animation-delay: 3.3s; }
+
+/* sürekli: nefes alıp hafifçe süzülme, başın yavaşça sağa sola dönmesi, camda gezen parıltı */
+.skye-svg .sk-all { transform-origin: 80px 170px; animation: sk-breathe 4s ease-in-out infinite; }
+.skye-svg .sk-head { transform-origin: 80px 98px; animation: sk-look 9s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.skye-svg .sk-body { transform-origin: 80px 170px; }
+.skye-svg .sk-shine { animation: sk-shine 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+/* kollar omuzdan hafifçe sallanır (sağ kol soldakinin aynası olduğundan aynı hareket ters yöne olur) */
+.skye-svg .sk-arm { transform-box: fill-box; transform-origin: 85% 4%; animation: sk-swing 4s ease-in-out infinite; }
+.skye-svg .sk-arm-r { animation-delay: -2s; }
+:is(.msg.live, .sk-live) .sk-arm { animation: sk-swing .5s ease-in-out infinite; }
+.sk-happy .skye-svg .sk-arm { animation: sk-wave .6s ease-out 2; }
+.skye-svg :is(.sk-head, .sk-body) { transition: transform .35s ease; }
+
+.sk-hop .skye-svg .sk-all { animation: sk-hop .6s ease-out; }
+
+/* üstüne gelince duruma göre tepki (tema renginde işaret):
+   boşta -> başını merakla yana eğer, başının üstünde "?" belirir;
+   konuşurken / sevinçliyken -> "!" belirir; düşünürken ve uyurken işaret çıkmaz (baloncuk / z zaten var).
+   Baş kuralı düşünme/konuşma/uyku kurallarından önce: o durumlarda kendi baş hareketleri sürer. */
+.skye-svg .sk-mark text { font: 800 34px "Segoe UI", sans-serif; fill: color-mix(in srgb, var(--bright) 45%, white);
+  stroke: color-mix(in srgb, var(--bright) 30%, #0a0b0e); stroke-width: 3; paint-order: stroke; stroke-linejoin: round;
+  opacity: 0; transform-box: fill-box; transform-origin: 40% 100%; }
+/* .sk-react: mascot.js üstüne gelinince ekler ve 2,4 sn sonra kaldırır; animasyon fare çekilse de sonuna kadar oynar */
+.skye-svg.sk-react .sk-head { animation: sk-curious 2.4s ease-in-out both; }
+.skye-svg.sk-react .sk-q { animation: sk-mark-life 2.4s ease-out both; }
+:is(.msg.live, .sk-live, .sk-happy) .skye-svg.sk-react .sk-q { animation: none; }
+:is(.msg.live, .sk-live, .sk-happy) .skye-svg.sk-react .sk-x { animation: sk-mark-life 2.4s ease-out both; }
+/* başlıktaki ikon: "?" yerine "slm / nbr / mrb" yazar; yazı hemen belirir ve yukarı süzülerek saydamlaşıp kaybolur */
+.skye-svg .sk-mark .sk-hi { font-size: 40px; }
+.brand-icon .skye-svg.sk-react .sk-q { animation: none; }
+.brand-icon .skye-svg.sk-react .sk-hi { animation: sk-hi-life 2.4s ease-out both; }
+:is(body.busy .brand-icon, .typing-row, .sk-busy, .sk-sleep) .skye-svg.sk-react .sk-mark text { animation: none; }
+
+/* sevindiğinde: zıplar, etrafında yıldızlar parlar */
+.sk-happy .skye-svg .sk-all { animation: sk-hop .6s ease-out 2; }
+.sk-happy .skye-svg .sk-sparks path { animation: sk-spark 1.2s ease-out infinite; }
+.sk-happy .skye-svg .sk-sparks path:nth-child(2) { animation-delay: .4s; }
+
+/* düşünürken: başı yana eğik, düşünce baloncukları */
+:is(body.busy .brand-icon, .typing-row, .sk-busy) .sk-head { animation: sk-ponder 2.4s ease-in-out infinite; }
+:is(body.busy .brand-icon, .typing-row, .sk-busy) .sk-think circle { animation: sk-dot 1.5s ease-in-out infinite; }
+:is(body.busy .brand-icon, .typing-row, .sk-busy) .sk-think circle:nth-child(2) { animation-delay: .2s; }
+:is(body.busy .brand-icon, .typing-row, .sk-busy) .sk-think circle:nth-child(3) { animation-delay: .4s; }
+
+/* konuşurken (cevap yazılırken ya da masaüstünde konuşma balonu açıkken): başını sallar, gövde hafifçe nefeslenir */
+:is(.msg.live, .sk-live) .sk-head { animation: sk-nod .5s ease-in-out infinite; }
+:is(.msg.live, .sk-live) .sk-body { animation: sk-speak .5s ease-in-out infinite; }
+
+/* iş yaparken: hızlı ve kararlı süzülme */
+.sk-work .skye-svg .sk-all { animation: sk-breathe 1.4s ease-in-out infinite; }
+
+/* uyurken: başı öne düşük, yavaş nefes, z harfleri */
+.sk-sleep .skye-svg .sk-all { animation: sk-breathe 6s ease-in-out infinite; filter: saturate(.6) brightness(.85); }
+.sk-sleep .skye-svg .sk-head { animation: none; transform: rotate(-10deg); }
+.sk-sleep .skye-svg .sk-zz text { animation: sk-z 3s ease-in-out infinite; }
+.sk-sleep .skye-svg .sk-zz text:nth-child(2) { animation-delay: 1s; }
+.sk-sleep .skye-svg .sk-zz text:nth-child(3) { animation-delay: 2s; }
+
+/* gittiği yöne dönük: masaüstünde sola giderken başı sola bakar */
+.sk-left .skye-svg .sk-head { translate: -3px 0; }
+.sk-right .skye-svg .sk-head { translate: 3px 0; }
+
+@keyframes sk-breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(1.012, .988); } }
+@keyframes sk-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.86); opacity: .7; } }
+@keyframes sk-look { 0%, 28%, 100% { transform: rotate(0); } 36%, 50% { transform: rotate(-6deg); } 60%, 74% { transform: rotate(5deg); } 82% { transform: rotate(0); } }
+@keyframes sk-shine { 0%, 55% { transform: skewX(-20deg) translateX(0); } 85%, 100% { transform: skewX(-20deg) translateX(230px); } }
+@keyframes sk-hop { 0%, 100% { transform: translateY(0) scale(1); } 25% { transform: translateY(2px) scale(1.06, .93); } 55% { transform: translateY(-10px) scale(.97, 1.04); } }
+@keyframes sk-spark { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(.8); } }
+@keyframes sk-ponder { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(-4deg); } }
+@keyframes sk-dot { 0%, 100% { opacity: 0; transform: translateY(3px); } 30%, 70% { opacity: 1; transform: none; } }
+@keyframes sk-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+@keyframes sk-speak { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes sk-swing { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+@keyframes sk-wave { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(14deg); } }
+/* baş merakla yana eğilir, bir süre öyle kalır, sonra yavaşça eski duruşuna döner */
+@keyframes sk-curious { 0% { transform: rotate(0); } 15%, 62% { transform: rotate(9deg); } 100% { transform: rotate(0); } }
+/* "?": fırlar, iki kez sallanır, sonra yavaşça yukarı süzülüp saydamlaşarak kaybolur */
+@keyframes sk-mark-life {
+  0% { opacity: 0; transform: translateY(8px) scale(.4); }
+  10% { opacity: 1; transform: translateY(-2px) scale(1.15); }
+  16% { opacity: 1; transform: none; }
+  28% { transform: rotate(-7deg); } 40% { transform: rotate(7deg) translateY(-2px); } 52% { transform: rotate(-4deg); }
+  60% { opacity: 1; transform: rotate(0); }
+  100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes sk-hi-life { 0% { opacity: 0; transform: translateY(4px); } 8% { opacity: 1; transform: none; }
+  35% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0; transform: translateY(-34px); } }
+@keyframes sk-z { 0% { opacity: 0; transform: translate(0, 6px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -6px); } }
+@keyframes sk-bubble { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: .9; } 80% { opacity: .7; } 100% { opacity: 0; transform: translateY(-60px) scale(1.1); } }

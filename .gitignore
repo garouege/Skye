@@ -1,0 +1,33 @@
+# --- Kişisel veriler: bu bilgisayarda kalır, GitHub'a gitmez ---
+# ayarlar, hesaplar (şifreler Windows DPAPI ile şifreli olsa da), takma adlar, kurallar
+skye_settings.json
+skye_accounts.json
+skye_aliases.json
+skye_rules.json
+# sohbetler, hafıza, öğrendikleri, hatırlatmalar, son işler
+chats/
+skye_chat_memory.json
+skye_knowledge.json
+skye_howto.json
+skye_ui_words.json
+skye_recent_tasks.json
+skye_reminders.json
+# çeviri önbelleği (sohbetten cümleler içerir)
+skye_lang_cache.json
+# kullanıcının seçtiği özel arka plan ve sohbete eklenen dosyalar
+arka_plan/
+gelen_dosyalar/
+
+# --- Bu bilgisayara özel / çalışırken oluşanlar ---
+skye_webui.json
+skye_gpu.json
+ui/.webview/
+textures/_cache/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+
+# --- Yedekler ve geliştirme araçları ---
+backups/
+.claude/

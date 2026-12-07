@@ -1,0 +1,8 @@
+Varsayilan resimler (aero, xp, vista klasorlerindeki varsayilan.jpg): kullanicinin verdigi arka plan resimleri (kisisel kullanim).
+xp\gunduz: varsayilan.jpg (Bliss), cayirlar.jpg, gok ve tepe.jpg = Windows XP duvar kagitlari (Microsoft);
+karahindiba.jpg = Asadal stok resmi. Kaynak: frutigeraeroarchive.org (yalnizca kisisel/arsiv kullanimi).
+Aurora resimleri: Skye'in kendisi uretir (skye_aurora.py).
+Chrome, Gloss, Dark Aero, Glacier arka planlari: Skye'in kendisi uretir (skye_stylebg.py).
+
+Yeni resim eklemek icin: textures\<stil>\gunduz ya da textures\<stil>\gece klasorune at (jpg, png, webp).
+_cache: renge boyanmis kopyalar (gizli; silinirse yeniden uretilir).

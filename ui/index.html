@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skye</title>
+<link rel="stylesheet" href="/ui/style.css">
+  <link rel="stylesheet" href="/ui/mascot.css">
+<link rel="stylesheet" href="/ui/themes.css">
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="drop-zone" id="dropZone" hidden>
+  <div class="drop-card">
+    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+    <b>Dosyayı buraya bırak</b>
+    <span>Skye içine bakıp anlatsın (yazı, Word, Excel, PDF, resim…)</span>
+  </div>
+</div>
+
+<!-- temaya uygun başlık çubuğu (sadece Skye penceresinde görünür; ui/titlebar.js) -->
+<div class="titlebar" id="titlebar">
+  <div class="tb-space"></div>
+  <div class="tb-btns">
+    <button class="tb-btn" data-act="min" title="Simge durumuna küçült"><svg viewBox="0 0 12 12"><path d="M2.5 9h7"/></svg></button>
+    <button class="tb-btn" data-act="max" title="Büyüt / eski boyut"><svg viewBox="0 0 12 12"><rect class="i-max" x="2" y="2" width="8" height="8" rx="1"/><path class="i-res" d="M2 4.5h5.5V10H2zM4.5 4.5V2H10v5.5H7.5"/></svg></button>
+    <button class="tb-btn close" data-act="close" title="Kapat"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
+</div>
+<div class="edge" data-edge="t"></div><div class="edge" data-edge="b"></div>
+<div class="edge" data-edge="l"></div><div class="edge" data-edge="r"></div>
+<div class="edge" data-edge="tl"></div><div class="edge" data-edge="tr"></div>
+<div class="edge" data-edge="bl"></div><div class="edge" data-edge="br"></div>
+
+<aside class="side glass">
+  <button class="side-toggle" id="sideToggle" title="Kenar çubuğunu daralt">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="st-arrow" d="M16 9l-3 3 3 3"/></svg>
+  </button>
+  <div class="brand">
+    <div class="brand-icon" id="brandIcon"></div>
+    <div class="brand-text">
+      <div class="brand-name">Skye</div>
+      <div class="brand-sub" id="status">Hazır</div>
+    </div>
+    <button class="new-chat" id="newChat" title="Yeni sohbet başlat">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="nb-text">Yeni sohbet</span>
+    </button>
+  </div>
+  <nav class="chat-list pinned-list" id="pinnedList"></nav>
+  <div class="list-title">Sohbetler</div>
+  <nav class="chat-list" id="chatList"></nav>
+  <div class="side-nav">
+    <button class="nav-btn" data-page="knowledge" title="Öğrendiklerimi gör">
+      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M8 7h8M8 11h6"/></svg>
+      <span class="nb-text">Öğrendiklerim</span>
+    </button>
+    <button class="nav-btn" data-page="settings" title="Ayarlar">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span class="nb-text">Ayarlar</span>
+    </button>
+  </div>
+</aside>
+
+<main class="main">
+  <!-- sohbet -->
+  <div class="view" id="chatView">
+    <header class="top glass">
+      <div class="top-title" id="chatTitle">Sohbet</div>
+      <div class="top-right">
+        <div class="typing-pill" id="typingPill"><span></span><span></span><span></span> Düşünüyor</div>
+        <button class="new-chat more-btn" id="moreBtn" title="Görünüm seçenekleri">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </button>
+        <div class="more-menu glass" id="moreMenu" hidden>
+          <div class="mm-title">Temanın arka planı</div>
+          <div class="tex-grid" id="texGrid"></div>
+          <label class="mm-check" title="Seçili resim temanın rengine boyansın. Skye tek tonlu resimleri kendisi boyar, fotoğrafları boyamaz; yanlış tahmin ettiyse buradan değiştir.">
+            <input type="checkbox" id="texTint" checked> Bu resmi temanın rengine boya
+          </label>
+          <div class="mm-title">Özel arka plan</div>
+          <div class="mm-row">
+            <div class="mm-thumb" id="bgThumb"></div>
+            <button class="btn" id="bgPick" title="Bilgisayarından bir resim seç">Resim seç</button>
+            <button class="btn" id="bgReset" title="Temanın kendi arka planına dön">Varsayılan</button>
+            <input type="file" id="bgFile" accept="image/*" hidden>
+          </div>
+          <div class="mm-title">Sohbet kutusu saydamlığı <b id="alphaVal">%0</b></div>
+          <input type="range" id="alphaRange" min="0" max="90" step="5" value="0" title="Sohbet kutusu saydamlığı">
+        </div>
+      </div>
+    </header>
+
+    <section class="messages" id="messages"></section>
+
+    <footer class="composer glass">
+      <div class="attach-preview" id="attachPreview" hidden>
+        <div class="attach-list" id="attachList"></div>
+        <span id="attachText"></span>
+        <button class="icon-btn" id="attachRemove" title="Ekleri kaldır">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="row">
+        <button class="icon-btn" id="attachBtn" title="Dosya ya da fotoğraf ekle">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
+        </button>
+        <input type="file" id="fileInput" multiple hidden>
+        <textarea id="input" rows="1" placeholder="Skye'a bir şey yaz…  (Enter: gönder, Shift+Enter: yeni satır)"></textarea>
+        <button class="send" id="sendBtn" title="Gönder">
+          <svg class="send-ico" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
+          <svg class="stop-ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ayarlar / öğrendiklerim -->
+  <div class="view" id="pageView" hidden>
+    <header class="top glass">
+      <button class="back" id="backBtn" title="Sohbete dön">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="top-title" id="pageTitle">Ayarlar</div>
+    </header>
+    <section class="page" id="page"></section>
+  </div>
+</main>
+
+<!-- onay / ad sorma penceresi -->
+<div class="modal-back" id="modal" hidden>
+  <div class="modal glass">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <input class="field" id="modalInput" hidden>
+    <div class="modal-row">
+      <button class="btn" id="modalNo" title="Vazgeç">Vazgeç</button>
+      <button class="btn primary" id="modalYes" title="Onayla">Tamam</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/ui/i18n.js"></script>
+<script src="/ui/markdown.js"></script>
+<script src="/ui/mascot.js"></script>
+<script src="/ui/app.js"></script>
+<script src="/ui/pages.js"></script>
+<script src="/ui/titlebar.js"></script>
+</body>
+</html>
