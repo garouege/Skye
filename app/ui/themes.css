@@ -569,11 +569,3 @@ html body.chat-alpha .main .messages { background: rgba(255, 255, 255, var(--cha
   backdrop-filter: blur(var(--chat-blur, 8px)); }
 html body.chat-alpha.night .main .messages { background: rgba(14, 22, 32, var(--chat-a)); }
 html body.chat-alpha[data-style="xp"].night .main .messages { background: rgba(31, 39, 56, var(--chat-a)); }
-
-/* fare imleçleri: aero varsayılanı style.css :root içinde */
-body[data-style="xp"] { --cur-default: url("/ui/cursors/xp/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/xp/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/xp/yazi.png") 16 16, text; }
-body[data-style="vista"] { --cur-default: url("/ui/cursors/vista/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/vista/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/vista/yazi.png") 16 16, text; }
-body[data-style="chrome"] { --cur-default: url("/ui/cursors/chrome/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/chrome/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/chrome/yazi.png") 16 16, text; }
-body[data-style="gloss"] { --cur-default: url("/ui/cursors/gloss/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/gloss/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/gloss/yazi.png") 16 16, text; }
-body[data-style="darkaero"] { --cur-default: url("/ui/cursors/darkaero/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/darkaero/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/darkaero/yazi.png") 16 16, text; }
-body[data-style="glacier"] { --cur-default: url("/ui/cursors/glacier/ok.png") 2 2, default; --cur-pointer: url("/ui/cursors/glacier/el.png") 11 2, pointer; --cur-text: url("/ui/cursors/glacier/yazi.png") 16 16, text; }
