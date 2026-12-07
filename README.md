@@ -11,7 +11,7 @@ Windows için masaüstü asistanı.
 - Hatırlatmalar, dosya okuma (yazı, Word, Excel, PDF, resim)
 
 ## Kurulum
-
+- En başta indirdiğin ZIP dosyasının içindeki skye-main klasörünü masaüstü vb. bir yere çıkar sonra:
 `Kurulum.bat` dosyasını çift tıkla. Kurulum yardımcısı neyin kurulu olduğuna bakar ve eksikleri sorarak kurar:
 
 - Python 3.13
