@@ -554,7 +554,8 @@ class LayeredWindow:
 
 # ------------------------------------------------------------ Skye'ın imleci ---
 # Skye bir iş yaparken ekranda kendi imleci görünür. İmleçler cursors/<stil>/ klasöründeki .cur/.ani dosyalarıdır
-# (aero: Round Frutiger Aero, xp: Windows XP, vista: Windows 7/Vista), tema rengine boyanır.
+# (aero: Round Frutiger Aero, xp: Windows XP, vista: Windows 7/Vista; chrome, gloss, darkaero, glacier:
+# Skye için çizildi, cursors/ciz.py), tema rengine boyanır.
 CURSOR_DIR = Path(__file__).resolve().parent / "cursors"
 
 
