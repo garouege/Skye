@@ -1,8 +1,6 @@
 # Skye
 
-Windows için masaüstü asistanı. Ekranda imlecin yanında duran küçük bir karakter; sohbet eder, uygulama açar,
-ekrana bakıp anlatır, fareyi ve klavyeyi kullanarak uygulamalarda iş yapar, hatırlatma kurar ve öğretileni öğrenir.
-Dil modeli bilgisayarın kendisinde çalışır (Ollama), sohbetler ve ekran görüntüleri dışarı gönderilmez.
+Windows için masaüstü asistanı.
 
 ## Özellikler
 
@@ -10,7 +8,7 @@ Dil modeli bilgisayarın kendisinde çalışır (Ollama), sohbetler ve ekran gö
 - Türkçe ve İngilizce arayüz
 - Ekranı görme ve anlama, uygulamalarda adım adım iş yapma (tıklama, yazma, kısayollar)
 - Öğretilen cevaplar, komutlar ve takma adlar; kullanıcı hakkında bilgiler
-- Hatırlatmalar, dosya okuma (yazı, Word, Excel, PDF, resim), güncel sorular için Vikipedi / hava / döviz
+- Hatırlatmalar, dosya okuma (yazı, Word, Excel, PDF, resim)
 
 ## Kurulum
 
@@ -20,7 +18,6 @@ Dil modeli bilgisayarın kendisinde çalışır (Ollama), sohbetler ve ekran gö
 - Python paketleri (Pillow, pywebview, comtypes)
 - Ollama (yerel yapay zekâ)
 - Dil modeli: qwen3-vl:8b-instruct (önerilen, ~6 GB) ya da daha küçük gemma3:4b (~3 GB)
-- İstersen masaüstüne kısayol
 
 Hepsi senin Windows hesabına kurulur, yönetici şifresi gerekmez. Sonra Skye'ı `Start Skye.bat` (ya da masaüstündeki kısayol) ile başlat.
 
