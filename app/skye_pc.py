@@ -144,31 +144,41 @@ def type_text(text):
 def focused_text(limit=4000):
     """Klavye odağındaki yazı alanının içeriği (UI Automation: önce Value, sonra Text deseni).
     Okunamıyorsa None: bazı uygulamalar alanlarını Windows'a göstermez, o zaman doğrulama yapılamaz."""
+    return focused_info(limit)[1]
+
+
+def focused_info(limit=4000):
+    """Klavye odağındaki öğe: (UIA kontrol türü, içindeki yazı). 50030 = belge, 50004 = yazı kutusu.
+    Okunamayan kısım None."""
     if not _uia_load():
-        return None
+        return None, None
     comtypes.CoInitialize()
     try:
         uia = comtypes.client.CreateObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", interface=U.IUIAutomation)
         el = uia.GetFocusedElement()
         if not el:
-            return None
+            return None, None
+        try:
+            ct = int(el.CurrentControlType)
+        except Exception:
+            ct = None
         try:
             p = el.GetCurrentPattern(10002)                      # Value
             if p:
                 v = p.QueryInterface(U.IUIAutomationValuePattern).CurrentValue
                 if v:
-                    return str(v)[:limit]
+                    return ct, str(v)[:limit]
         except Exception:
             pass
         try:
             p = el.GetCurrentPattern(10014)                      # Text
             if p:
-                return str(p.QueryInterface(U.IUIAutomationTextPattern).DocumentRange.GetText(limit))
+                return ct, str(p.QueryInterface(U.IUIAutomationTextPattern).DocumentRange.GetText(limit))
         except Exception:
             pass
-        return None
+        return ct, None
     except Exception:
-        return None
+        return None, None
     finally:
         try:
             comtypes.CoUninitialize()

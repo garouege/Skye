@@ -110,5 +110,13 @@ Kayıtlı 31 istekte eski ve yeni planlayıcının çıktısı karşılaştırı
 
 Bilinen sınırlar:
 
-- Not Defteri zaten açıksa Skye yeni belge açmıyor, açık belgenin sonuna yazıyor. Testte bu belge bir test belgesiydi. Gerçek bir belgeye ekleme yapabilir; düzeltilmedi.
+- ~~Not Defteri zaten açıksa açık belgeye yazıyor.~~ Düzeltildi (20.12.2026):
+  - Yazı kutusu olmayan bir uygulamada odaktaki belgede yazı varsa Skye önce Ctrl+N ile yeni belge açıyor.
+  - Yeni belge boş değilse hiçbir şey yazmıyor.
+  - Odak pencerede kalmışsa önce penceredeki belgeye geçip içini okuyor.
+  - Bu düzeltme sahte pencerede 4/4 durumda sınandı; gerçek Not Defteri'nde henüz denenmedi.
+- Bu sırada bir hata bulundu. Önceki sürümde, yazının doğru girildiğini kontrol eden fonksiyon çağrıldığı anda çöküyordu. Hata yutuluyor ve "mesaj kutusu bulamadım" diye raporlanıyordu. Kayıtlı adımlar tekrarlanırken yazma adımı yeniden denendiği için metin iki kez girebiliyordu. Artık:
+  - doğrulama çalışıyor,
+  - yazarken çıkan hata olduğu gibi söyleniyor,
+  - yazma sırasında hata çıkan adım tekrar denenmiyor.
 - Her istek bir kez denendi; örnek küçük.

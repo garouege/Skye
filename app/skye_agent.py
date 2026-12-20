@@ -936,7 +936,8 @@ class Agent:
         return name
 
     @staticmethod
-    def _same_text(a, b):
+    def _same_text(a):
+        """Karşılaştırma için sadeleştirilmiş yazı (boşluklar tek, küçük harf)."""
         return re.sub(r"\s+", " ", a or "").strip().casefold()
 
     def _verify_typed(self, hwnd, text, before):
@@ -1338,8 +1339,36 @@ class Agent:
         anlamsız: Enter'a basıp hesaplat ve sonucun pencerede gerçekten çıktığını oku."""
         m = math_expr(arg)
         if not m:
+            ct, before = act.focused_info()
+            if ct not in (50030, 50004):
+                # odak belgede değil (pencere yeni öne geldi): pencerede bir belge alanı varsa önce ona geç ve
+                # içini oku, yoksa yazı nereye gideceği bilinmeden kullanıcının belgesine girebilir
+                doc = next((i for i, it in enumerate(ui.items, 1) if it["ct"] == 50030 and it["el"] is not None),
+                           None)
+                if doc:
+                    ui.focus_item(doc, hwnd)
+                    time.sleep(0.3)
+                    ct, before = act.focused_info()
+            new_doc = ""
+            # açık belgede zaten yazı var (kullanıcının dosyası olabilir): içine/imlecin yerine yazmak yerine
+            # yeni bir belge aç. Uygulamayı Skye açsa da istek ajana "içine X yaz" diye gelir, o yüzden
+            # istekte "aç" geçmesine bakılmaz.
+            if not self.person and ct in (50030, 50004) and (before or "").strip():
+                self._keys(hwnd, combo="ctrl+n")               # çoğu belge uygulamasında 'yeni belge'
+                for _ in range(10):
+                    time.sleep(0.4)
+                    hwnd = self._target() or hwnd              # yeni belge yeni bir pencere de olabilir
+                    ct2, before = act.focused_info()
+                    if ct2 in (50030, 50004) and not (before or "").strip():
+                        break
+                else:
+                    raise RuntimeError("açık belgede yazı var ve yeni boş belge açamadım; o belgeye eklememek "
+                                       "için hiçbir şey yazmadım")
+                new_doc = "yeni bir belge açıp "
             self._keys(hwnd, text=arg)
-            return f"'{arg}' yazdım"
+            if ct in (50030, 50004):
+                self._verify_typed(hwnd, arg, before)
+            return f"{new_doc}'{arg}' yazdım"
         typed, val = m
         self._keys(hwnd, text=typed, combo="enter")
         if val is None:
@@ -1429,6 +1458,11 @@ class Agent:
             except Exception as e:
                 did = None
                 history.append(f"{kind} {arg} -> olmadı: {e}")
+                if kind in ("MESAJ", "YAZ"):
+                    # yazma sırasında çıkan hata ('yazı doğru yazılamadı', 'yeni belge açamadım'): asıl sebebi
+                    # söyle, 'kutu bulamadım' deme; yazı kısmen girmiş olabilir, bu adım tekrar denenmez
+                    self.write_error = True
+                    return False, f"Yazarken sorun çıktı: {e}.", idx
             if did:
                 self.done_steps.append(did)
                 self.trace.append((kind, arg))
@@ -1476,7 +1510,9 @@ class Agent:
         ok, text, failed = self._run_plan(ui, plan, history, replay=True)
         if ok:
             return True, text
-        if self.stop or failed is None or any(k in ("MESAJ", "YAZ") for k, _ in plan[:failed]):
+        if self.stop or failed is None or any(k in ("MESAJ", "YAZ") for k, _ in plan[:failed]) \
+                or getattr(self, "write_error", False):
+            # bir şey yazıldıysa (yazarken hata çıkan adım dahil) baştan denemek yazıyı ikinci kez girebilir
             return False, text       # bir şey yazılmışsa baştan denemek iki kez gönderebilir: dürüstçe söyle
         self.on_step("ekran bu sefer farklı, kendim bakarak devam ediyorum")
         history.append(f"(kayıtlı adımlar {failed + 1}. adımda tutmadı: {plan[failed][0]} {plan[failed][1]})")
