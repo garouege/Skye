@@ -543,9 +543,10 @@ def find_target(name, only=None):
 
 
 _SUFFIXES = ("dan", "den", "tan", "ten", "nda", "nde", "da", "de", "ta", "te", "ya", "ye", "yı", "yi", "yu", "yü",
-             "nı", "ni", "nu", "nü", "ı", "i", "u", "ü", "a", "e")
+             "nı", "ni", "nu", "nü", "na", "ne", "ı", "i", "u", "ü", "a", "e")    # 'defterine', 'makinesine'
 _APP_SUFFIX = re.compile(r"(dan|den|tan|ten|nda|nde|da|de|ta|te|ya|ye|yı|yi|yu|yü|nı|ni|nu|nü|ı|i|u|ü|a|e)$")
-_NOT_APP = {"ayarlar", "ayar", "code", "word", "terminal", "gezgin", "dm", "mesaj"}
+_NOT_APP = {"ayarlar", "ayar", "code", "word", "terminal", "gezgin", "dm", "mesaj",
+            "skye"}     # Skye'ın kendisi: cümlede adı geçse de üzerinde iş yapılacak uygulama değil
 
 
 def app_in_text(text):

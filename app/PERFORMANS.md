@@ -114,7 +114,12 @@ Bilinen sınırlar:
   - Yazı kutusu olmayan bir uygulamada odaktaki belgede yazı varsa Skye önce Ctrl+N ile yeni belge açıyor.
   - Yeni belge boş değilse hiçbir şey yazmıyor.
   - Odak pencerede kalmışsa önce penceredeki belgeye geçip içini okuyor.
-  - Bu düzeltme sahte pencerede 4/4 durumda sınandı; gerçek Not Defteri'nde henüz denenmedi.
+  - Sahte pencerede 4/4 durumda sınandı.
+  - Gerçek Not Defteri'nde de denendi: dolu bir belge açıkken "not defterine … yaz" yeni sekme açıp metni birebir yazdı. Açık öbür sekmelerin içeriği (özetle karşılaştırıldı) ve diskteki dosyalar değişmedi.
+- Aynı testte bir hata daha çıktı ve düzeltildi. "not defterine Skye … yaz" cümlesinde "-ne" eki tanınmadığı için Not Defteri bulunamıyordu. Metindeki "Skye" uygulama sanıldı ve başlığında "Skye" geçen başka bir pencereye (Claude uygulaması) yazılıp gönderildi. Artık:
+  - "-na/-ne" eki tanınıyor ("defterine", "makinesine").
+  - Skye kendi adını hiçbir zaman hedef uygulama saymıyor.
+  - Kayıtlı 60 istekte yalnızca iki fark çıktı, ikisi de doğru yönde.
 - Bu sırada bir hata bulundu. Önceki sürümde, yazının doğru girildiğini kontrol eden fonksiyon çağrıldığı anda çöküyordu. Hata yutuluyor ve "mesaj kutusu bulamadım" diye raporlanıyordu. Kayıtlı adımlar tekrarlanırken yazma adımı yeniden denendiği için metin iki kez girebiliyordu. Artık:
   - doğrulama çalışıyor,
   - yazarken çıkan hata olduğu gibi söyleniyor,
