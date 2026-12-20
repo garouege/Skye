@@ -135,7 +135,8 @@ def _strip(word_group, dative=False, acc=False):
     return t.strip()
 
 
-_EDGE = re.compile(r"^(?:(?:bana|lütfen|şu|bir|mesaj|mesajı|diye|kişiye|kisiye|kullanıcıya|arkadaşıma)(?:\s+|$))+|"
+_EDGE = re.compile(r"^(?:(?:bana|lütfen|şu|bir|mesaj|mesajı|diye|kişiye|kisiye|kullanıcıya|arkadaşıma|"
+                   r"içine|içerisine|buraya|oraya|şuraya|ekrana)(?:\s+|$))+|"
                    r"(?:(?:^|\s+)(?:diye|mesajı|mesaj|lütfen))+$", re.IGNORECASE)
 
 
@@ -154,7 +155,8 @@ _SEND_END = re.compile(r"\s+(?:diye\s+)?(?:mesaj(?:ı|ını)?\s+)?(?:yaz(?:ıp)?
                        r"(?:sana|sene|ar mısın|er misin|ır mısın|ir misin|abilir misin|ebilir misin)?"
                        r"(?:\s+(?:lütfen|hemen))?$", re.IGNORECASE)
 _PERSON = re.compile(r"(?:^|(?<=\s))([^\s'\"]+'(?:y?[ae]|n[ae]))\s+")
-_NOT_PERSON = re.compile(r"^(bana|sana|ona|bize|size|onlara|kendine|kendime|buna|şuna|ekrana|buraya|oraya|şuraya)$")
+_NOT_PERSON = re.compile(r"^(bana|sana|ona|bize|size|onlara|kendine|kendime|buna|şuna|ekrana|buraya|oraya|şuraya|"
+                         r"içine|içerisine)$")
 _NAV = re.compile(r"^(gir|git|geç|dön|aç|tıkla|bas)\w*\b")
 
 
@@ -163,10 +165,15 @@ def _drop_app(words, app):
     ('hesap makinesinde 7' -> ['7'], 'discorddan dm'ye' -> ["dm'ye"])."""
     if not app:
         return list(words)
+    label = feat.norm(app[1])
+
+    def is_app(g):
+        # 'ayarlarda' -> 'ayarlar' (uygulamanın görünen adı; tek başına uygulama sayılmayan adlar da)
+        g = re.sub(r"'.*$", "", g)
+        return feat.app_in_text(g) == app or label in [g] + [g[:-len(s)] for s in feat._SUFFIXES if g.endswith(s)]
     out, i = [], 0
     while i < len(words):
-        n = next((n for n in (1, 2, 3) if i + n <= len(words)
-                  and feat.app_in_text(" ".join(words[i:i + n])) == app), 0)
+        n = next((n for n in (1, 2, 3) if i + n <= len(words) and is_app(" ".join(words[i:i + n]))), 0)
         if n:
             i += n
         else:
@@ -215,7 +222,7 @@ def _person_and_msg(obj, words, verb):
             msg = _msg_text(re.sub(r"^\s*\S+", "", after))     # 'kişiye' kelimesinden sonrası
         return person, msg
     mm = re.match(r"^(\S+?(?:'(?:y?[ae]|n[ae])|y?[ae]|n[ae]))(?=\s|$)\s*(.*)$", rest)
-    if mm and (("'" in mm.group(1)) or len(rest.split()) >= 2 or verb.startswith("mesaj") or msg):
+    if mm and not _NOT_PERSON.match(mm.group(1).lower()) and (("'" in mm.group(1)) or len(rest.split()) >= 2 or verb.startswith("mesaj") or msg):
         return _strip(mm.group(1), dative=True), msg or _msg_text(mm.group(2))
     return "", msg or _msg_text(rest)
 
@@ -267,10 +274,34 @@ def _split_place(obj):
     return places, " ".join(words[start:])
 
 
+# sözlü işlem: "125 artı 375 hesapla", "12 çarpı 4 kaç eder" -> klavyeyle yazılacak "125+375"
+_SPOKEN_OPS = (("artı", "+"), ("eksi", "-"), ("çarpı", "*"), ("kere", "*"), ("bölü", "/"))
+_CALC_VERB = re.compile(r"\s*(?:'?[iıuü]?\s*)?(?:hesapla\w*|hesaplat\w*|kaç\s+eder\w*|kaçtır|sonucu\s+bul\w*|"
+                        r"topla\w*|çarp\w*|böl\w*|çıkar\w*)\s*[.!?]*$", re.I)
+
+
+def spoken_math(text):
+    """Cümlenin sonundaki işlemi bul: '... ve 125 artı 375 hesapla' -> '125+375'; işlem yoksa None."""
+    m = _CALC_VERB.search(text)
+    if not m:
+        return None
+    head = text[:m.start()]
+    for w, op in _SPOKEN_OPS:
+        head = re.sub(rf"(?<=\d)\s*\b{w}\b\s*(?=[\d(-])", op, head, flags=re.I)
+    e = re.search(r"[\d(][\d\s+\-*/×xX÷:().,]*$", head)
+    if not e:
+        return None
+    r = math_expr(e.group(0))
+    return r[0] if r else None
+
+
 def rule_plan(goal):
     """Türkçe cümle yapısından adımlar: 'discorddan dm'ye gir ahmet'e selam yaz' ->
     [GIT dm, GIT ahmet, MESAJ selam]. Çözemediği bir parça kalırsa None (o zaman model böler)."""
     t = feat.norm(goal).strip(" .!?")
+    calc = spoken_math(t)
+    if calc:                 # hesap: işlemi klavyeyle yaz, Enter, sonucu pencerede oku (_type_to_app)
+        return [("MESAJ", calc)]
     app = feat.app_in_text(t)
     sent = _send_plan(t, app)
     if sent:
@@ -365,10 +396,14 @@ def apply_rules(plan, rules):
         if re.search(r"\b(kişi\w*|birini|birine|onu|ona|arkadaş\w*|kullanıcı\w*)\b", a):
             idx = next((i for i, (k, v) in enumerate(plan) if k == "GIT" and i + 1 < len(plan)
                         and plan[i + 1][0] == "MESAJ"), None)
+            if idx is None:
+                continue          # kural bir kişiyle ilgili ama bu işte kişi yok ("not defterine yaz")
         if idx is None and re.search(r"\b(mesaj\w*|yaz\w*|gönder\w*)\b", a):
             idx = next((i for i, (k, v) in enumerate(plan) if k == "MESAJ"), None)
-        if idx is None:
-            idx = next((i for i, (k, v) in enumerate(plan) if feat.kok(feat.norm(v)) in a), None)
+        if idx is None:      # adı geçen adım: kök kelime olarak geçmeli ('o' gibi kısa bir parça değil)
+            idx = next((i for i, (k, v) in enumerate(plan)
+                        if len(feat.kok(feat.norm(v))) >= 3
+                        and re.search(r"(?<!\w)" + re.escape(feat.kok(feat.norm(v))), a)), None)
         if idx is None:
             continue
         known = {feat.fold(" ".join(feat.kokler(v))) for _, v in plan}
@@ -890,8 +925,39 @@ class Agent:
             time.sleep(0.2)
             if it["ct"] in (50004, 50003):
                 self._keys(hwnd, combo="ctrl+a")    # alanda eski yazı varsa üstüne yaz
+                before = ""
+            else:
+                before = act.focused_text()
+        else:
+            before = act.focused_text()
         self._keys(hwnd, text=text)
+        if not (n and ui.items[n - 1].get("pw")):     # şifre alanı geri okunmaz
+            self._verify_typed(hwnd, text, before)
         return name
+
+    @staticmethod
+    def _same_text(a, b):
+        return re.sub(r"\s+", " ", a or "").strip().casefold()
+
+    def _verify_typed(self, hwnd, text, before):
+        """Yazılan metin alanda gerçekten var mı (UI Automation ile geri okunur)? Alan önceden boşsa ve yazı
+        bozuk çıktıysa bir kez temizleyip yeniden yazar; alanda kullanıcının yazısı varsa ona dokunmaz, hata verir.
+        Alan okunamıyorsa (uygulama göstermiyor) doğrulama atlanır."""
+        time.sleep(0.4)
+        got = act.focused_text()
+        if got is None or self._same_text(text) in self._same_text(got):
+            return
+        if not (before or "").strip():
+            self._keys(hwnd, combo="ctrl+a")
+            time.sleep(0.15)
+            self._keys(hwnd, combo="delete")
+            time.sleep(0.3)
+            self._keys(hwnd, text=text)
+            time.sleep(0.4)
+            got = act.focused_text()
+            if got is None or self._same_text(text) in self._same_text(got):
+                return
+        raise RuntimeError(f"yazı doğru yazılamadı: alanda '{(got or '')[:60]}' görünüyor")
 
     def _do(self, ui, hwnd, kind, arg):
         """Bir adımı yap. Döndürür: (geçmiş satırı, kullanıcıya gösterilecek satır ya da None)."""
@@ -970,6 +1036,9 @@ class Agent:
     @staticmethod
     def _score(name, variants):
         n = feat.norm(name)
+        # 'Bluetooth ve cihazlar' söylenirken çoğu zaman 've' düşer: 'bluetooth cihazlar' da tam eşleşsin
+        if any(re.sub(r"\s+(?:ve|and|&)\s+", " ", n) == v for v in variants):
+            return 1.0
         best = 0.0
         for v in variants:
             if n == v:
@@ -1396,6 +1465,11 @@ class Agent:
         except Exception:
             plan = None
         if not plan:
+            return None
+        # kalıbın yer tutucusu baştaki bağlaç/dolguları da alabilir ('aç <ve içine metin> yaz'): yazılacak metni temizle
+        plan = [(k, _msg_text(re.sub(r"^(?:(?:ve|sonra|ardından)\s+)+", "", v, flags=re.I))
+                 if k in ("MESAJ", "YAZ") and isinstance(v, str) else v) for k, v in plan]
+        if any(k in ("MESAJ", "YAZ") and not v for k, v in plan):
             return None
         self.on_step("bunu daha önce yapmıştım, aynı adımları tekrarlıyorum")
         self.used_howto = True

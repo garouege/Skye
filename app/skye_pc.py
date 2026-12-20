@@ -136,7 +136,44 @@ def type_text(text):
         else:
             code = ord(ch)
             _send([_key(0, code, KEYEVENTF_UNICODE), _key(0, code, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)])
-        time.sleep(0.012)
+        # 12 ms'de Windows 11 Not Defteri harf kaçırıp tekrarlıyordu ("merhaba" -> "mmmmerhaba"); 30 ms'de
+        # denemelerin hepsi doğru çıktı (ölçüldü). Skye zamanlayıcıyı 1 ms hassas yaptığı için süre gerçekten bu kadar.
+        time.sleep(0.03)
+
+
+def focused_text(limit=4000):
+    """Klavye odağındaki yazı alanının içeriği (UI Automation: önce Value, sonra Text deseni).
+    Okunamıyorsa None: bazı uygulamalar alanlarını Windows'a göstermez, o zaman doğrulama yapılamaz."""
+    if not _uia_load():
+        return None
+    comtypes.CoInitialize()
+    try:
+        uia = comtypes.client.CreateObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", interface=U.IUIAutomation)
+        el = uia.GetFocusedElement()
+        if not el:
+            return None
+        try:
+            p = el.GetCurrentPattern(10002)                      # Value
+            if p:
+                v = p.QueryInterface(U.IUIAutomationValuePattern).CurrentValue
+                if v:
+                    return str(v)[:limit]
+        except Exception:
+            pass
+        try:
+            p = el.GetCurrentPattern(10014)                      # Text
+            if p:
+                return str(p.QueryInterface(U.IUIAutomationTextPattern).DocumentRange.GetText(limit))
+        except Exception:
+            pass
+        return None
+    except Exception:
+        return None
+    finally:
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
 
 
 def press(combo):

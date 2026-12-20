@@ -582,7 +582,15 @@ def app_in_text(text):
             if len(cand) >= 4 and cand not in _NOT_APP and cand not in _CMD_WORDS and 1 <= len(hits) <= 2:
                 n = min(hits, key=len)
                 return "app", app_label(sc[n]), sc[n]
+    # "ayarlar" tek başına uygulama sayılmaz ("discord ayarlarına gir" o uygulamanın ayarı). Ama başka uygulama
+    # adı geçmeyen "ayarlarda bluetooth sayfasını aç" ya da "windows ayarlarını aç" sistemin Ayarlar'ıdır.
+    if _SYS_SETTINGS.search(norm(text)):
+        return find_target("ayarlar")
     return None
+
+
+_SYS_SETTINGS = re.compile(r"(?:^|\b(?:windows|sistem|bilgisayar(?:ın|ımın)?)\s+)ayar(?:lar)?(?:ın|ını|ında|ından|da|dan|"
+                           r"ı|a|ına)?\b(?:\s+\S+){0,5}?\s+(?:sayfa|bölüm|kısım|kısm|aç|gir|git|göster)", re.I)
 
 
 # komutlarda sık geçen kelimeler: bir programın adının ilk kelimesi olsalar da ("hesap makinesi") program sayılmaz

@@ -1885,7 +1885,8 @@ class Skye:
         if re.search(r"\b(\w+\s+)?(yap|et|yaz|gönder|at|arat|ara|bul|göster|oynat|çal|tıkla|seç|dolaş|gez|gezin|"
                      r"incele|çık|çıkar|ekle|sil|kaldır|değiştir|ayarla|aç|kapat|kur|yükle|indir|kaydet|paylaş|"
                      r"oluştur|düzenle|işaretle|bağla|güncelle|başlat|durdur|sırala|filtrele|engelle|sabitle|"
-                     r"gizle|taşı|kopyala|yapıştır|geç|gir|bırak|katıl|davet et|onayla|iptal et|sustur|aktar)"
+                     r"gizle|taşı|kopyala|yapıştır|geç|gir|bırak|katıl|davet et|onayla|iptal et|sustur|aktar|hesapla|hesaplat|"
+                     r"topla|çarp|böl|çevir)"
                      r"(sana|ar mısın|er misin|ır mısın|ir misin|ur musun|abilir misin|ebilir misin)?\s*[.!]*$", t) \
                 and feat.app_in_text(t) and not re.search(r"\b(kod|script|python|dosya|klasör)\w*\b", t) \
                 and not re.fullmatch(r"\S+\s+(aç|kapat|başlat)\w*\s*[.!]*", t):   # "steam'i aç": sadece açma
@@ -2340,6 +2341,15 @@ class Skye:
             app, person, why = recall
             self.chat_line(f"→ Hatırladım: {why}, oradan yazıyorum", "sys")
             self.run_agent(f"{app}'da {msg}", f"Önceki işten hatırlandı: {why}. Mesaj {person} kişisine gidecek.")
+            return
+        # "hesap makinesini kapat sonra not defterini aç ...": önce kapat, kapanınca kalanı ayrı istek gibi işle
+        m = re.match(r"^(.+?)\s+kapat(?:ıp|tıktan sonra)?\s*,?\s+(?:(?:ve|sonra|ardından|da|de)\s+)*(\S.{3,})$",
+                     msg.strip(" .!?"), re.I)
+        if m and depth < 3 and len(m.group(1).split()) <= 4 \
+                and not re.search(r"\b(bilgisayar|pc|ekran|sohbet|skye|kendini|seni)\w*", feat.norm(m.group(1))):
+            rest = m.group(2)
+            self.close_thing(m.group(0), feat.norm(m.group(1)), record=False)
+            self.root.after(2500, lambda: self.handle(rest, depth + 1))
             return
         if not (about_screen or re.search(r"(burada|burda)", nl)) and (
                 self.is_app_task(msg) or re.search(r"\b(aç|ac)\w*\s+(ve\s+|sonra\s+)?\S+('?[ny]?[ae])\s+"

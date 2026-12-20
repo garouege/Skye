@@ -58,8 +58,57 @@ Ek doğrulamalar:
 
 ## 4. Sınırlar ve doğrulanmayanlar
 
-- **Ajan başarı oranı gerçek ekranda ölçülmedi.** Ajan kullanıcının gerçek faresini ve klavyesini kullanıyor; test sırasında buna izin yoktu. Ölçülen, modelin doğru aracı ya da adımı seçip seçmediği. Her durum bir kez denendi ve sıcaklık 0,6; örnek küçük.
+- Bu bölümdeki ajan ölçümleri modelin doğru aracı ya da adımı seçip seçmediğiydi. Gerçek ekran testleri sonradan yapıldı (bölüm 6). Her durum bir kez denendi ve sıcaklık 0,6; örnek küçük.
 - **Tam ekran tespiti gerçek bir oyunla denenmedi.** Pencere ekranı tamamen kaplıyorsa ve başlık çubuğu yoksa tam ekran sayılıyor. Boşaltma fonksiyonunun kendisi doğrulandı.
 - **Riskli tıklama koruması** ad ile tıklanan öğeler için geçerli. Ekran görüntüsünden konumla tıklama yolunda (`_vision_loop`) öğe adı olmadığı için uygulanmıyor.
 - Tercihler ya da özet değiştiğinde sistem talimatı bir kez değişir ve o sonraki mesaj ~15 sn hazırlık ister (seyrek).
 - Model, kullanıcının adını ve memleketini istenmeden kullanabiliyor. Bu önceden de vardı; bu çalışmada düzeltilmedi.
+
+## 5. Flash attention ve q8 KV önbelleği
+
+Ollama'ya iki kullanıcı ortam değişkeni eklendi: `OLLAMA_FLASH_ATTENTION=1` ve `OLLAMA_KV_CACHE_TYPE=q8_0`. Ölçümler RX 580 8 GB'ta, Skye kapalıyken yapıldı.
+
+| Ayar | 4096 bağlam | 7168 bağlam |
+|---|---|---|
+| Varsayılan (flash attention otomatik, f16) | %100 GPU, 19,9 parça/sn | %84 GPU, 11,8 parça/sn |
+| Flash attention açık, f16 | %100 GPU, 19,5 parça/sn | %84 GPU, ~12,4 parça/sn |
+| Flash attention açık + q8_0 | %100 GPU, 17,7 parça/sn | **%100 GPU, 17,7 parça/sn** |
+
+- q8 önbelleği 7168 bağlamı tamamen ekran kartına sığdırıyor. Bedeli üretimin ~%10 yavaşlaması. 8192 hâlâ sığmıyor (%90 GPU, 14,4 parça/sn).
+- Skye artık bağlamı kademeli deniyor (8192 → 7168 → 6144 → 4096) ve sığan en büyük değeri seçiyor. Bu makinede 7168 seçildi. Ayar değişirse `skye_gpu.json` kendiliğinden yeniden ölçülür; bir kez ~80 sn sürdü.
+- Bu ayarla araç seçimi 16/16, arayüz ajanı 6/6 kaldı.
+- Geri almak için iki kullanıcı ortam değişkenini silip Ollama'yı yeniden başlatmak yeterli.
+
+## 6. Gerçek ekran testleri (fare ve klavye ile)
+
+İstekler Skye'ın sohbetine yazıldı. Sonuç Skye'ın cevabına bakılmadan, ekrandaki pencereden UI Automation ile okundu.
+
+| İstek | İlk deneme | Düzeltmeden sonra |
+|---|---|---|
+| Not Defteri'ni aç ve içine yazı yaz | Yazı bozuk, başına "içine" eklenmiş, 34,5 sn; Skye yine de "yaptım" dedi | Yazı birebir, 9,4 sn |
+| Hesap Makinesi'ni aç ve 125 artı 375 hesapla | Sonucu sohbette söyledi, hesap makinesine yazmadı; ikinci denemede "3"e art arda bastı (ekranda 333), 3 dk 55 sn | Ekranda 500, 6,2 sn |
+| Paint'i aç | Geçti, ~2 sn | – |
+| Ayarlarda Bluetooth ve cihazlar sayfasını aç | Ayarlar açılmadı, öndeki pencerede "ayar" yazısına tıkladı; dürüstçe "yapamadım" dedi | Doğru sayfa, 6,8 sn (ara aşamada 1 dk 7 sn) |
+| Hesap Makinesi'ni kapat sonra Not Defteri'ni aç ve içine yazı yaz | Bölmedi, "kapat not defteri" adlı öğeyi aradı | Kapattı (3,8 sn) ve yazıyı birebir yazdı |
+
+Yapılan genel düzeltmeler (uygulamaya özel kod yok):
+
+- **Yazma:** Karakter arası bekleme 12 ms'den 30 ms'ye çıktı (Not Defteri hızlı yazımda harf düşürüyordu). Yazdıktan sonra alanın içeriği okunup kontrol ediliyor. Yanlışsa bir kez silinip yeniden yazılıyor, yine olmazsa hata söyleniyor.
+- **Planlayıcı:**
+  - "içine/buraya" gibi dolgu kelimeler metne katılmıyor.
+  - "125 artı 375 hesapla" gibi sözlü işlemler klavyeyle yazılıyor (artı/eksi/çarpı/kere/bölü). Sonuç pencereden okunarak doğrulanıyor.
+  - "hesapla/topla/çarp…" fiilleri uygulama işi sayılıyor.
+  - Uygulamanın kendi adı ("ayarlarda") ayrı bir tıklama adımı olmuyor.
+  - "bluetooth cihazlar" gibi "ve"si düşmüş ad, "Bluetooth ve cihazlar" öğesiyle eşleşiyor.
+- **Windows Ayarlar:** Başka uygulama adı geçmiyorsa, "ayarlarda … sayfasını aç" ve "windows ayarlarını aç" Windows Ayarlar'ı açıyor. "discord ayarlarına gir" yine Discord'un içinde kalıyor.
+- **Kapat sonra …:** "X'i kapat sonra/ve …" önce kapatıyor, ardından kalan isteği ayrı bir istek olarak işliyor.
+- **Kurallar:** Kişiyle ilgili bir kural ("o kişiyi bulmadan önce…") işte kişi yoksa uygulanmıyor. Önceden Not Defteri işine "arkadaş listesi" adımı ekleniyordu.
+- **Öğrenilmiş kalıplar:** Tekrar oynatılan kalıplarda yazılacak metnin başındaki "ve/içine" gibi kelimeler atılıyor.
+- **Hafıza:** Başarısız denemede internetten öğrenilen yanlış bir hesap makinesi notu `skye_howto.json`'dan silindi (yedeği `backups/old_versions` içinde).
+
+Kayıtlı 31 istekte eski ve yeni planlayıcının çıktısı karşılaştırıldı: yalnızca amaçlanan farklar çıktı.
+
+Bilinen sınırlar:
+
+- Not Defteri zaten açıksa Skye yeni belge açmıyor, açık belgenin sonuna yazıyor. Testte bu belge bir test belgesiydi. Gerçek bir belgeye ekleme yapabilir; düzeltilmedi.
+- Her istek bir kez denendi; örnek küçük.

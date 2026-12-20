@@ -39,17 +39,38 @@ GECMIS_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skye_
 TUT = "30m"
 AYAR = {"num_ctx": 8192}
 # Model ekran kartının belleğine sığmazsa bir kısmı işlemcide çalışır ve her cevap ~%40 yavaşlar.
-# Böyle olursa bağlam bu boya indirilir (model + bağlam karta tam sığar); karar model başına saklanır.
-KUCUK_BAGLAM = 4096
+# Böyle olursa bağlam bir sonraki kademeye indirilir (model + bağlam karta tam sığana kadar); karar model başına
+# saklanır. RX 580 8 GB + qwen3-vl 8B: Ollama ayarı yokken 4096 sığar; OLLAMA_FLASH_ATTENTION=1 ve
+# OLLAMA_KV_CACHE_TYPE=q8_0 açıkken 7168 sığar (ölçüldü, PERFORMANS.md).
+BAGLAM_KADEMELERI = (8192, 7168, 6144, 4096)
+KUCUK_BAGLAM = BAGLAM_KADEMELERI[-1]
 GPU_DOSYASI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skye_gpu.json")
 RESIM_PARCASI = 1100      # bir resmin modelde kapladığı yaklaşık yer (parça)
+
+def _ollama_ayari():
+    """Bağlamın ne kadar sığacağını değiştiren Ollama ayarları (kullanıcı ortam değişkenleri). Değişirse
+    kayıtlı bağlam boyları geçersiz sayılır ve yeniden ölçülür."""
+    deger = []
+    for ad in ("OLLAMA_FLASH_ATTENTION", "OLLAMA_KV_CACHE_TYPE"):
+        v = os.environ.get(ad, "")
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+                v = str(winreg.QueryValueEx(k, ad)[0])
+        except Exception:
+            pass
+        deger.append(v)
+    return "|".join(deger)
 
 def _gpu_kayit():
     try:
         with open(GPU_DOSYASI, "r", encoding="utf-8") as f:
-            return json.load(f)
+            kayit = json.load(f)
     except Exception:
         return {}
+    if kayit.get("_ayar", "") != _ollama_ayari():
+        return {}                       # Ollama ayarı değişti: sığan bağlam yeniden bulunsun
+    return kayit
 
 _baglamlar = _gpu_kayit()
 
@@ -93,7 +114,8 @@ def _gpuya_sigdir(model):
     boyut, kartta = yuklu[0].get("size") or 0, yuklu[0].get("size_vram") or 0
     if not boyut or kartta >= boyut * 0.98 or _baglam(model) <= KUCUK_BAGLAM:
         return False
-    _baglamlar[model] = KUCUK_BAGLAM
+    _baglamlar[model] = next(k for k in BAGLAM_KADEMELERI if k < _baglam(model))
+    _baglamlar["_ayar"] = _ollama_ayari()
     try:
         with open(GPU_DOSYASI, "w", encoding="utf-8") as f:
             json.dump(_baglamlar, f, ensure_ascii=False, indent=1)
@@ -296,7 +318,7 @@ def isit():
         model = model_bul()
         if model:
             try:
-                for _ in range(2):      # ikinci tur: bağlam küçültüldüyse model öyle yeniden yüklensin
+                for _ in range(len(BAGLAM_KADEMELERI)):   # bağlam küçültüldüyse model öyle yeniden yüklensin
                     with _model_kilit:
                         with _kilit:
                             gecmis = list(_gecmis[-GECMIS_UZUNLUGU:])
